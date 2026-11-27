@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Connect RCM — Luisa Zuñiga</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="js/theme.js"></script>
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/favicon/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon/favicon-16x16.png" />
+  <link rel="shortcut icon" href="assets/images/favicon/favicon.ico" />
+  <style>
+    .sc-frame{border-radius:14px;overflow:hidden;background:#0B1F27;box-shadow:0 30px 60px -24px rgba(11,95,126,.45)}
+    .sc-frame iframe{display:block;width:100%;border:0}
+    .sc-frame.web iframe{aspect-ratio:16/10}
+    .sc-frame.mob iframe{aspect-ratio:16/9}
+    .sc-cap{max-width:none!important;font-size:14px;font-weight:300;color:rgba(var(--ink-rgb),.5);text-align:center;margin-top:-4px}
+    .sc-switch{display:flex;gap:8px;flex-wrap:wrap}
+    .sc-switch button{font:400 14px 'DM Sans',sans-serif;padding:8px 16px;border-radius:999px;border:1px solid rgba(11,95,126,.25);background:transparent;color:var(--dark);cursor:pointer;transition:background .2s,color .2s}
+    .sc-switch button:hover{border-color:var(--dark)}
+    .sc-switch button.on{background:var(--dark);color:var(--cream);border-color:var(--dark)}
+    .sc-label{font-size:14px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+    .sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid rgba(var(--ink-rgb),.1)}
+    .sc-grid > div{padding:28px 24px;border-right:1px solid rgba(var(--ink-rgb),.1);display:flex;flex-direction:column;gap:10px}
+    .sc-grid > div:last-child{border-right:none}
+    .sc-grid h3,.sc-cards h3,.sc-learn h3{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;color:var(--dark);line-height:1.15}
+    .sc-grid p,.sc-cards p,.sc-learn p{font-size:15px;font-weight:300;line-height:1.7;color:rgba(var(--ink-rgb),.65)}
+    .sc-process{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .sc-process span{padding:8px 16px;border-radius:999px;border:1px solid rgba(127,66,112,.35);font-size:14px;color:var(--accent)}
+    .sc-process i{font-style:normal;color:rgba(var(--ink-rgb),.35)}
+    .sc-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid rgba(var(--ink-rgb),.1)}
+    .sc-cards > div{display:flex;gap:20px;padding:24px 0;border-bottom:1px solid rgba(var(--ink-rgb),.1)}
+    .sc-cards > div:nth-child(odd){padding-right:28px;border-right:1px solid rgba(var(--ink-rgb),.1)}
+    .sc-cards > div:nth-child(even){padding-left:28px}
+    .sc-cards > div:last-child:nth-child(odd){border-right:none}
+    .sc-cards b{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--accent);line-height:1;min-width:34px}
+    .sc-cards small{display:block;margin-top:6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+    .sc-ds{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+    .sc-sw{display:flex;gap:8px}
+    .sc-sw span{flex:1;height:60px;border-radius:8px;display:flex;align-items:flex-end;padding:8px;font-size:11px;font-weight:500}
+    .sc-rules{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:20px}
+    .sc-rules li{display:flex;gap:12px;font-size:15px;font-weight:300;color:rgba(var(--ink-rgb),.7)}
+    .sc-rules li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:9px;flex:none}
+    .sc-comp{border-radius:14px;padding:28px;background:#fff;display:flex;flex-direction:column;gap:18px;font-family:Inter,'DM Sans',sans-serif}
+    .sc-btn{display:inline-flex;padding:10px 16px;border-radius:8px;font-weight:500;font-size:14px;border:1px solid #D0D5DD;background:#fff;color:#344054}
+    .sc-btn.p{background:#267992;border-color:#267992;color:#fff}
+    .sc-bd{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid}
+    .sc-bd i{width:6px;height:6px;border-radius:50%;background:currentColor}
+    .sc-learn{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+    .sc-learn > div{border-top:1px solid var(--dark);padding-top:16px;display:flex;flex-direction:column;gap:8px}
+    .sc-lock{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+    @media(max-width:900px){.sc-grid,.sc-cards,.sc-ds,.sc-learn{grid-template-columns:1fr}.sc-grid > div{border-right:none;border-bottom:1px solid rgba(var(--ink-rgb),.1)}.sc-cards > div:nth-child(n){padding-left:0;padding-right:0;border-right:none}}
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="topbar-name">Luisa</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <nav class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="about.html">About Me</a>
+    <a href="projects.html" class="active">Projects</a>
+    <a href="process.html">Design Process</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+
+  <div class="layout">
+    <main class="content" style="padding:0; gap:0;">
+      <div class="project-wrap">
+
+        <div class="project-header">
+          <div class="project-header-left">
+            <span class="project-tag">Product Design · Web App</span>
+            <h1 class="project-title">Connect<br>RCM</h1>
+          </div>
+          <div class="project-header-right">
+            <p class="project-desc">Connect RCM is the collections workspace of ABA Technology's revenue cycle platform. Collectors use it to work their claim queue, call payors and follow up on unpaid claims until they get paid.</p>
+            <p class="project-desc">I designed the Collector's View across several sprints: the home and task of the day, the claim queue, the claim workspace, associated claims, payor FAQs and call notes.</p>
+          </div>
+        </div>
+
+        <div class="project-meta">
+          <div class="meta-item"><label>Role</label><span>Product Designer</span></div>
+          <div class="meta-item"><label>Company</label><span>ABA Technology</span></div>
+          <div class="meta-item"><label>Platform</label><span>Web app</span></div>
+          <div class="meta-item"><label>Year</label><span>2023</span></div>
+        </div>
+
+        <div class="cs-body">
+
+          <div class="cs-section">
+            <div class="sc-frame web"><iframe src="projects/connect-rcm/index.html#embed" title="Connect RCM prototype" loading="lazy"></iframe></div>
+            <p class="sc-cap">Interactive prototype built in HTML. All data shown is dummy data</p>
+          </div>
+
+          <div class="cs-section">
+            <div class="cs-section-label">The Challenge</div>
+            <h2>One phone call, too many places to look</h2>
+            <p>To follow up on a single claim, a collector needs the claim amounts, the patient, the visit, the billed services and the payor's rules, all before and during a call with long hold times. Each payor also has its own rules, like how many claims you can ask about per call.</p>
+            <p>The goal was a workspace where a collector can pick up a claim, understand it in seconds, work related claims in the same call and log what happened without leaving the screen.</p>
+          </div>
+
+          <div class="cs-section">
+            <div class="cs-section-label">My Approach</div>
+            <h2>Designed sprint by sprint around the collector's day</h2>
+            <p>I designed the Collector's View in sprints, from an MVP to later updates, following the order of a collector's work: start the shift, take claims from the queue, work each claim and close the call.</p>
+            <div class="sc-process"><span>Home</span><i>→</i><span>Claim queue</span><i>→</i><span>Claim workspace</span><i>→</i><span>Associated claims</span><i>→</i><span>Call note</span></div>
+          </div>
+
+          <div class="cs-section">
+            <div class="cs-section-label">The Solution</div>
+            <h2>A claim workspace built for the call</h2>
+            <p>The claim summary and the basic claim, patient and payor details stay visible on every tab, so collectors never lose context while they move between visit details, billables and payor information.</p>
+            <div class="sc-label">Pick a flow</div>
+            <div class="sc-switch" id="swR">
+              <button class="on" data-k="">All flows</button><button data-k="home">Home</button><button data-k="queue">Claim queue</button><button data-k="claim">Claim workspace</button><button data-k="assoc">Associated claims</button><button data-k="faq">Payor FAQ</button><button data-k="note">Call note</button>
+            </div>
+            <div class="sc-frame web"><iframe id="ifR" src="projects/connect-rcm/index.html#embed" title="Connect RCM flows" loading="lazy"></iframe></div>
+          </div>
+
+          <div class="cs-section">
+            <div class="sc-cards">
+              <div><b>01</b><div><h3>Home and task of the day</h3><p>Queue status, claims left to review and a single button to start the task.</p></div></div>
+              <div><b>02</b><div><h3>Claim queue</h3><p>Filters, global search and bulk assignment, with a summary of which claims were assigned and which already belong to another collector.</p></div></div>
+              <div><b>03</b><div><h3>Claim workspace</h3><p>A fixed claim summary plus tabs for instructions, history, patient, visit details, billables and payor information.</p></div></div>
+              <div><b>04</b><div><h3>Associated claims</h3><p>Suggested claims from the same patient and payor that the collector adds to the current call.</p></div></div>
+              <div><b>05</b><div><h3>Payor FAQ and supervisor tips</h3><p>Payor rules and team tips, managed by supervisors, available right where the collector works.</p></div></div>
+              <div><b>06</b><div><h3>Call notes</h3><p>Contact type, outcome and one note saved on every claim worked in the call.</p></div></div>
+            </div>
+          </div>
+
+        </div>
+
+        <section class="next-projects">
+          <div class="next-label">More Projects</div>
+          <div class="next-grid">
+            <a href="EBS Multiplan.html" class="next-card">
+              <div class="next-card-img"><img src="projects/EBS Multiplan/ebs.png" alt="EBS Smart Claims" /></div>
+              <div><div class="next-card-cat">AI · Product Design</div><div class="next-card-name">EBS Smart Claims</div></div>
+            </a>
+            <a href="supercrew.html" class="next-card">
+              <div class="next-card-img"><img src="projects/Supercrew/cover.jpg?v=3" alt="Supercrew, password protected project" /></div>
+              <div><div class="next-card-cat">AI-native · Product Design</div><div class="next-card-name">Supercrew Mobile &amp; Web</div></div>
+            </a>
+          </div>
+          <a href="projects.html" class="view-all">View all projects →</a>
+        </section>
+
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <img src="assets/images/favicon/android-chrome-512x512.png" alt="Luisa" class="avatar" />
+        <div class="tagline">Available for work</div>
+        <p>I'm Luisa — a product designer creating digital experiences</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="index.html">Home</a>
+        <a href="about.html">About Me</a>
+        <a href="projects.html" class="active">Projects</a>
+        <a href="process.html">Design Process</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="sidebar-bottom">© 2026</div>
+    </aside>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    function scSwitch(id, ifr, file){
+      document.getElementById(id).addEventListener('click', function(e){
+        var b = e.target.closest('button'); if(!b) return;
+        document.querySelectorAll('#'+id+' button').forEach(function(x){ x.classList.toggle('on', x===b) });
+        document.getElementById(ifr).src = file + '#embed' + (b.dataset.k ? '-' + b.dataset.k : '');
+      });
+    }
+    scSwitch('swR','ifR','projects/connect-rcm/index.html');
+  </script>
+</body>
+</html>

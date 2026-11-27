@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gallery — Luisa Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="js/theme.js"></script>
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/favicon/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon/favicon-16x16.png" />
+  <link rel="shortcut icon" href="assets/images/favicon/favicon.ico" />
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="topbar-name">Luisa</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <nav class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="about.html">About Me</a>
+    <a href="projects.html">Projects</a>
+    <a href="process.html">Design Process</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+
+  <div class="layout">
+    <main class="content" style="padding:0; gap:0;">
+
+      <div class="page-header">
+        <span class="page-label">Visual archive</span>
+        <h1 class="page-title">A collection of<br><em>design explorations.</em></h1>
+      </div>
+
+      <!--
+        CÓMO AGREGAR TUS IMÁGENES:
+        1. Borra el div.gallery-ph
+        2. Agrega: <img src="assets/img/tu-imagen.jpg" alt="título" />
+        3. Edita data-title y data-cat con el título y categoría real
+        4. Para variar alturas cambia el height del .gallery-ph (o la img)
+      -->
+      <div class="gallery-grid" id="galleryGrid">
+
+        <div class="gallery-item" data-title="Bloom Identity" data-cat="Brand Identity">
+          <div class="gallery-ph" style="height:300px;">Imagen 01</div>
+          <!-- <img src="assets/img/gallery-01.jpg" alt="Bloom Identity" /> -->
+          <div class="gallery-item-overlay">
+            <span class="overlay-cat">Brand Identity</span>
+            <span class="overlay-title">Bloom Identity</span>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-title="Type Study" data-cat="Typography">
+          <div class="gallery-ph" style="height:220px;">Imagen 02</div>
+          <!-- <img src="assets/img/gallery-02.jpg" alt="Type Study" /> -->
+          <div class="gallery-item-overlay">
+            <span class="overlay-cat">Typography</span>
+            <span class="overlay-title">Type Study</span>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-title="Packaging Serie A" data-cat="Packaging">
+          <div class="gallery-ph" style="height:260px;">Imagen 03</div>
+          <!-- <img src="assets/img/gallery-03.jpg" alt="Packaging" /> -->
+          <div class="gallery-item-overlay">
+            <span class="overlay-cat">Packaging</span>
+            <span class="overlay-title">Packaging Serie A</span>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-title="UI Components" data-cat="UI Design">
+          <div class="gallery-ph" style="height:340px;">Imagen 04</div>
+          <!-- <img src="assets/img/gallery-04.jpg" alt="UI Components" /> -->
+          <div class="gallery-item-overlay">
+            <span class="overlay-cat">UI Design</span>
+            <span class="overlay-title">UI Components</span>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-title="Color Explorations" data-cat="Visual Design">
+          <div class="gallery-ph" style="height:200px;">Imagen 05</div>
+          <!-- <img src="assets/img/gallery-05.jpg" alt="Color Explorations" /> -->
+          <div class="gallery-item-overlay">
+            <span class="overlay-cat">Visual Design</span>
+            <span class="overlay-title">Color Explorations</span>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-title="Motion Sketch" data-cat="Motion Design">
+          <div class="gallery-ph" style="height:280px;">Imagen 06</div>
+          <!-- <img src="assets/img/gallery-06.jpg" alt="Motion Sketch" /> -->
+          <div class="gallery-item-overlay">
+            <span class="overlay-cat">Motion Design</span>
+            <span class="overlay-title">Motion Sketch</span>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <img src="assets/images/favicon/android-chrome-512x512.png" alt="Luisa" class="avatar" />
+        <div class="tagline">Available for work</div>
+        <p>I'm Luisa — a product designer creating digital experiences</p>
+      </div>
+      <nav class="sidebar-nav">
+    <a href="index.html">Home</a>
+    <a href="about.html">About Me</a>
+    <a href="projects.html">Projects</a>
+    <a href="process.html">Design Process</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+      <div class="sidebar-bottom">© 2026</div>
+    </aside>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lbClose">✕</button>
+
+      <div class="lightbox-img-wrap" id="lbImgWrap">
+        <!-- imagen se inyecta por JS -->
+      </div>
+
+      <div class="lightbox-meta">
+        <div class="lightbox-info">
+          <span class="lightbox-cat" id="lbCat"></span>
+          <span class="lightbox-title" id="lbTitle"></span>
+        </div>
+        <span class="lightbox-counter" id="lbCounter"></span>
+      </div>
+
+      <button class="lightbox-btn lightbox-prev lightbox-nav" id="lbPrev">←</button>
+      <button class="lightbox-btn lightbox-next lightbox-nav" id="lbNext">→</button>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    /* ── Hamburger ── */
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', () => {
+      const open = hamburger.classList.toggle('open');
+      if (open) { mobileMenu.style.display = 'flex'; requestAnimationFrame(() => mobileMenu.classList.add('open')); }
+      else { mobileMenu.classList.remove('open'); setTimeout(() => mobileMenu.style.display = 'none', 260); }
+    });
+    ['.sidebar-nav a', '.mobile-menu a'].forEach(sel => {
+      document.querySelectorAll(sel).forEach(link => {
+        link.addEventListener('click', e => {
+          document.querySelectorAll(sel).forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+          if (sel.includes('mobile') && mobileMenu.classList.contains('open')) hamburger.click();
+        });
+      });
+    });
+
+    /* ── Lightbox ── */
+    const items    = Array.from(document.querySelectorAll('.gallery-item'));
+    const lightbox = document.getElementById('lightbox');
+    const lbImgWrap= document.getElementById('lbImgWrap');
+    const lbTitle  = document.getElementById('lbTitle');
+    const lbCat    = document.getElementById('lbCat');
+    const lbCounter= document.getElementById('lbCounter');
+    let current    = 0;
+
+    function openLightbox(index) {
+      current = index;
+      const item  = items[index];
+      const title = item.dataset.title;
+      const cat   = item.dataset.cat;
+      const img   = item.querySelector('img');
+
+      // Muestra imagen real o placeholder
+      if (img) {
+        lbImgWrap.innerHTML = `<img src="${img.src}" alt="${title}" />`;
+      } else {
+        lbImgWrap.innerHTML = `<div class="lightbox-ph">${title}</div>`;
+      }
+
+      lbTitle.textContent   = title;
+      lbCat.textContent     = cat;
+      lbCounter.textContent = `${index + 1} / ${items.length}`;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function navigate(dir) {
+      current = (current + dir + items.length) % items.length;
+      openLightbox(current);
+    }
+
+    items.forEach((item, i) => item.addEventListener('click', () => openLightbox(i)));
+
+    document.getElementById('lbClose').addEventListener('click', closeLightbox);
+    document.getElementById('lbPrev').addEventListener('click', () => navigate(-1));
+    document.getElementById('lbNext').addEventListener('click', () => navigate(1));
+
+    // Cierra al click fuera de la imagen
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+    // Teclado: ← → Esc
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'ArrowLeft')  navigate(-1);
+      if (e.key === 'ArrowRight') navigate(1);
+      if (e.key === 'Escape')     closeLightbox();
+    });
+  </script>
+</body>
+</html>

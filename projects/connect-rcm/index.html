@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect RCM — interactive prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--b:#3D4BF6;--b7:#2B36C9;--b50:#EEF0FF;--b100:#DDE1FF;--navy:#0A2B6E;--ink:#101828;--t2:#344054;--t3:#667085;--line:#E4E7EC;--soft:#F5F7FA;--panel:#F4F7FD;--ok:#4CC31C;--okbg:#ECFDF3;--warn:#B54708}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:#0A1230;overflow:hidden;color:var(--ink)}
+#stage{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;padding:34px 40px 40px;
+ background:radial-gradient(900px 500px at 15% 0%,#22307A 0%,transparent 60%),radial-gradient(700px 500px at 100% 100%,#1B2564 0%,transparent 60%),#0A1230}
+.cap{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;height:86px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;letter-spacing:.06em;color:#B9C1FF}
+.eyebrow i{width:26px;height:26px;border-radius:7px;background:var(--b);display:flex;align-items:center;justify-content:center}
+.cap h1{color:#fff;font-size:32px;letter-spacing:-.02em;margin-top:8px;font-weight:700;transition:opacity .3s}
+.steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:820px}
+.steps span{font-size:13px;color:#C9CEF5;border:1px solid rgba(201,206,245,.3);border-radius:999px;padding:6px 12px;display:flex;gap:8px;align-items:center;transition:all .3s}
+.steps span b{font-size:11px;opacity:.7}
+.steps span.on{background:var(--b);border-color:var(--b);color:#fff}
+.browser{height:840px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.bbar{height:36px;background:#EEF0F4;display:flex;align-items:center;gap:8px;padding:0 14px;flex:none}
+.bbar i{width:11px;height:11px;border-radius:50%}
+.bbar .url{margin-left:14px;background:#fff;border-radius:6px;height:22px;width:480px;font-size:12px;color:var(--t3);display:flex;align-items:center;padding:0 10px;gap:6px}
+/* app */
+.app{flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fff}
+.top{height:56px;display:flex;align-items:center;flex:none}
+.top .brand{flex:1;height:100%;background:var(--b);border-radius:0 0 14px 0;display:flex;align-items:center;gap:10px;padding:0 20px;color:#fff;font-size:22px}
+.top .brand b{font-weight:700}
+.top .user{width:200px;display:flex;align-items:center;gap:12px;justify-content:flex-end;padding-right:18px}
+.top .user .nm{font-size:12px;color:var(--b);text-align:right;line-height:1.3}
+.top .user .nm small{display:block;color:var(--t3)}
+.av{width:34px;height:34px;border-radius:50%;background:#D0D5DD;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--t2);flex:none}
+.body{flex:1;display:flex;min-height:0}
+.rail{width:86px;background:#F3F4F6;padding:10px 8px;display:flex;flex-direction:column;gap:8px;flex:none}
+.rail div{height:68px;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--t3);cursor:pointer}
+.rail div.on{background:var(--b);color:#fff}
+.main{flex:1;min-width:0;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;padding:18px 22px;overflow:auto;opacity:0;pointer-events:none;transition:opacity .35s}
+.screen.on{opacity:1;pointer-events:auto}
+h2.pg{font-size:16px;color:var(--navy);font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:7px;font:600 13px Inter;border:1px solid var(--b);background:var(--b);color:#fff;cursor:pointer;white-space:nowrap;transition:background .2s}
+.btn:hover{background:var(--b7)}
+.btn.sec{background:#fff;color:var(--t2);border-color:#D0D5DD}
+.btn.sm{height:30px;font-size:12px}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:600;background:var(--ok);color:#fff}
+.badge.gray{background:#EAECF0;color:var(--t2)}
+.badge.amber{background:#FEF0C7;color:var(--warn)}
+/* home */
+.home h1{font-size:30px;color:var(--navy);margin-bottom:14px}
+.hgrid{display:grid;grid-template-columns:330px 1px 360px 1fr;gap:20px;align-items:start}
+.vline{background:var(--line);height:100%}
+.card{border:1px solid #D0D5DD;border-radius:10px;padding:12px 14px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.prof{display:flex;gap:12px;align-items:center}
+.prof .av{width:44px;height:44px}
+.prof small{color:var(--t3);font-size:12px;display:block}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.kpis .card{text-align:center;padding:8px}
+.kpis b{font-size:11px;display:block}
+.kpis span{font-size:14px;color:var(--b)}
+.task{text-align:center;padding:16px}
+.task h3{color:var(--navy);font-size:16px}
+.task .n{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 14px;color:var(--navy)}
+.task .n b{font-size:46px;line-height:1}
+.task .btn{width:100%;justify-content:center;height:42px;border-radius:999px;background:var(--navy);border-color:var(--navy)}
+.tip{font-size:13px;color:var(--t2);line-height:1.6}
+.vid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.vid h3{font-size:18px;color:var(--t2);margin-bottom:10px;line-height:1.3}
+.vid p{font-size:13px;color:var(--t2);line-height:1.6}
+.player{height:200px;border-radius:12px;background:linear-gradient(135deg,#2B36C9,#6C7BFF 60%,#A5B0FF);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.player::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.08);right:-80px;top:-120px}
+.player i{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center}
+.player small{position:absolute;left:16px;bottom:14px;color:#fff;font-size:12px;opacity:.9}
+/* queue */
+.qbar{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.search{display:flex;align-items:center;gap:8px;height:34px;border:1px solid #98A2B3;border-radius:6px;padding:0 10px;width:230px;font-size:13px;color:var(--t3);background:#fff}
+.dd{position:relative}
+.menu{position:absolute;top:38px;left:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 24px -6px rgba(16,24,40,.18);width:220px;padding:6px;z-index:5;display:none}
+.menu.on{display:block}
+.menu div{padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.menu div:hover,.menu div.hl{background:var(--b50)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{background:var(--b);color:#fff;font-weight:600;text-align:left;padding:9px 10px;font-size:12px}
+th:first-child{border-radius:6px 0 0 6px}th:last-child{border-radius:0 6px 6px 0}
+td{padding:9px 10px;color:var(--t2);border-bottom:1px solid #F2F4F7}
+tr:nth-child(even) td{background:#F9FAFB}
+tr.sel td{background:var(--b50)}
+.cb{width:15px;height:15px;border:1.5px solid #667085;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;background:#fff}
+.cb.on{background:var(--b);border-color:var(--b)}
+.cb.on::after{content:"";width:7px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+/* checkout */
+.co{display:grid;grid-template-columns:300px 1fr 1fr;gap:18px;align-items:start}
+.co .card h4{color:var(--b);font-size:15px;margin-bottom:10px}
+.co ul{padding-left:18px;font-size:13px;line-height:1.8}
+.note{font-size:11px;border:1px solid #F04438;border-radius:4px;padding:4px 6px;margin:10px 0;color:var(--t2)}
+.note b{color:#F04438;font-weight:500}
+.col h5{font-size:12px;color:#fff;text-align:center;padding:7px;border-radius:6px 6px 0 0}
+.col div{font-size:12px;text-align:center;padding:5px;color:var(--t2)}
+.col div:nth-child(even){background:#EAECF0}
+/* claim workspace */
+.ctabwrap{display:flex;justify-content:space-between;align-items:flex-end}
+.ctab{background:var(--b);color:#fff;font-weight:600;font-size:13px;padding:9px 30px;border-radius:8px 8px 0 0}
+.sumbar{border:1px solid #98A2B3;border-radius:0 8px 8px 8px;padding:6px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.sumrow{display:flex;align-items:center;font-size:13px;gap:0}
+.sumrow>div{display:flex;align-items:center;gap:8px;padding:5px 12px;border-right:1px solid #D0D5DD;white-space:nowrap}
+.sumrow>div:last-child{border:none}
+.pill{border:1px solid var(--b);border-radius:999px;padding:1px 14px;font-size:12px;color:var(--navy);background:var(--b50)}
+.assoc{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:13px;min-height:34px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--b);color:#fff;border-radius:6px;padding:4px 10px;font-size:12px;animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:10px 0 0;overflow:hidden}
+.tabs div{font-size:12.5px;color:var(--t2);padding:8px 9px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs div.on{color:var(--b);font-weight:600;border-color:var(--b)}
+.ws{display:grid;grid-template-columns:270px 1fr;gap:0;min-height:520px}
+.left{padding:14px 18px 0 0;border-right:1px solid var(--line)}
+.left h4{font-size:13px;color:var(--b);margin:12px 0 8px}
+.left h4:first-child{margin-top:0}
+.kv{background:var(--panel);border:1px solid #D0D5DD;border-radius:6px;padding:8px 12px;display:grid;grid-template-columns:100px 1fr;gap:6px 10px;font-size:11.5px}
+.kv b{font-weight:600}
+.kv u{color:var(--t2)}
+.right{padding:16px 0 0 22px;position:relative}
+.panel{display:none}
+.panel.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.panel h3{font-size:22px;margin-bottom:12px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 20px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.fields b{display:block;font-size:12.5px;margin-bottom:4px}
+.fields span{font-size:12.5px;color:var(--t2)}
+.sub{font-size:13px;color:var(--b);font-weight:600;margin-bottom:8px}
+.sug{border:1px solid #D0D5DD;border-radius:6px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}
+.sug a{color:var(--b);text-decoration:none;display:block}
+.sug small{color:var(--t3)}
+.sug .btn.done{background:#fff;color:var(--ok);border-color:var(--ok)}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.faq .col2 h4{font-size:15px;color:var(--b);margin-bottom:10px;display:flex;justify-content:space-between}
+.qa{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.qa b{font-size:13px;display:flex;justify-content:space-between}
+.qa p{font-size:12.5px;color:var(--t2);line-height:1.5;max-height:0;overflow:hidden;transition:max-height .35s,margin .35s}
+.qa.open p{max-height:80px;margin-top:6px}
+.tipc{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12.5px;line-height:1.5;color:var(--t2);background:#FCFCFD}
+.tipc small{display:block;color:var(--t3);margin-bottom:4px}
+.form label{font-size:12.5px;font-weight:600;display:block;margin:10px 0 6px}
+.form .in{border:1px solid #D0D5DD;border-radius:6px;padding:9px 12px;font-size:13px;min-height:36px;color:var(--ink);background:#fff}
+.form .in.area{min-height:90px;line-height:1.5}
+.seg{display:flex;gap:8px}
+.seg span{border:1px solid #D0D5DD;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer}
+.seg span.on{background:var(--b50);border-color:var(--b);color:var(--b);font-weight:600}
+.hist{border-left:2px solid var(--b100);padding-left:16px;margin-left:6px}
+.hist div{position:relative;padding:0 0 14px;font-size:13px}
+.hist div::before{content:"";position:absolute;left:-22px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--b)}
+.hist small{color:var(--t3);display:block}
+.caret{display:inline-block;width:1px;height:14px;background:var(--ink);vertical-align:-2px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+/* search overlay */
+.scrim{position:absolute;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.spop{position:absolute;left:120px;right:180px;top:62px;background:#fff;border-radius:10px;box-shadow:0 24px 48px -12px rgba(16,24,40,.3);padding:12px;transform:translateY(-8px);transition:transform .3s}
+.scrim.on .spop{transform:none}
+.spop .search{width:100%}
+.spop .row{display:flex;gap:12px;align-items:center;padding:10px 6px;border-top:1px solid var(--line);font-size:13px}
+.spop .row .av{width:28px;height:28px;font-size:10px;background:#E9D7FE;color:#53389E}
+.spop .row small{color:var(--t3);display:block}
+.spop mark{background:var(--b100);border-radius:2px}
+.toast{position:absolute;right:20px;top:70px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;box-shadow:0 12px 24px -6px rgba(16,24,40,.2);padding:12px 16px;font-size:13px;transform:translateX(130%);transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:30}
+.toast.on{transform:none}
+.toast b{display:block;margin-bottom:2px}
+/* tour */
+#cur{position:fixed;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(16,24,40,.75);box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:9999;pointer-events:none;opacity:0;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+#cur.down{background:rgba(61,75,246,.4)}
+#ctrl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:900px;background:rgba(10,18,48,.9);padding:8px;border-radius:14px;z-index:10000;backdrop-filter:blur(6px)}
+#ctrl button{font:500 13px Inter;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 12px;cursor:pointer}
+#ctrl button.pri{background:var(--b);border-color:var(--b)}
+body.no-controls #ctrl{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="cap">
+    <div>
+      <div class="eyebrow"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></i>CONNECT RCM · WEB APP</div>
+      <h1 id="capT">One workspace for every claim a collector touches</h1>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="browser">
+    <div class="bbar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><div class="url"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="url">app.connectrcm.com/summary</span></div></div>
+    <div class="app" id="app">
+      <div class="top">
+        <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="7" width="18" height="11" rx="2"/><path d="M6 4h16v11"/><circle cx="11" cy="12.5" r="2"/></svg><span>Connect <b>RCM</b></span></div>
+        <div class="user"><div class="nm">Daniela Ortiz<small>Billing queue</small></div><div class="av">DO</div></div>
+      </div>
+      <div class="body">
+        <div class="rail">
+          <div data-go="home" class="on" id="rHome"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15a8 8 0 1 1 16 0"/><path d="m12 15 3-4"/></svg>Summary</div>
+          <div data-go="queue" id="rClaims"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Claims</div>
+        </div>
+        <div class="main" id="main">
+
+          <!-- HOME -->
+          <section class="screen home on" id="s-home">
+            <h1>Home</h1>
+            <div class="hgrid">
+              <div>
+                <div class="card prof"><div class="av">DO</div><div><small>Collector</small><b>Daniela Ortiz</b></div></div>
+                <div class="kpis">
+                  <div class="card"><b>Status</b><span>Active</span></div>
+                  <div class="card"><b>Queue</b><span>Billing</span></div>
+                  <div class="card"><b>Claims to review</b><span>245</span></div>
+                  <div class="card"><b>Worked today</b><span id="worked">0</span></div>
+                </div>
+              </div>
+              <div class="vline"></div>
+              <div class="card task">
+                <h3>Task of the day</h3>
+                <div class="n"><svg width="54" height="64" viewBox="0 0 24 28" fill="#0A2B6E"><path d="M3 0h12l6 6v20a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z"/><text x="11" y="20" font-size="12" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="700">$</text></svg><div><b>57</b><div style="font-size:22px;font-weight:700">Claims</div></div></div>
+                <button class="btn" id="startTask">Start your task</button>
+              </div>
+              <p class="tip">Your queue is ready. Start with the claim that has the highest balance, then work its associated claims in the same call to save time with the payor.</p>
+            </div>
+            <div class="vid">
+              <div><h3>The what, why and how of<br>associated claims</h3><p>A 3-minute walkthrough on adding associated claims to your current call. Learn when to group claims from the same payor, how it shortens hold times, and how to log one call note for all of them.</p></div>
+              <div class="player"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="#3D4BF6"><path d="M7 4v16l13-8z"/></svg></i><small>Training · 3:12</small></div>
+            </div>
+          </section>
+
+          <!-- QUEUE -->
+          <section class="screen" id="s-queue">
+            <h2 class="pg">Claims</h2>
+            <div class="qbar">
+              <button class="btn" id="openFilter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Open filter</button>
+              <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Global search</div>
+              <div class="dd"><button class="btn sec" id="assignBtn">Assign to ▾</button>
+                <div class="menu" id="assignMenu"><div id="toMe"><span class="av" style="width:24px;height:24px;font-size:10px">DO</span>Assign to me</div><div><span class="av" style="width:24px;height:24px;font-size:10px">MR</span>Marco Ruiz</div><div><span class="av" style="width:24px;height:24px;font-size:10px">JP</span>Julia Park</div></div>
+              </div>
+              <span style="margin-left:auto;font-size:13px;color:var(--t3)" id="selCount">0 selected</span>
+            </div>
+            <table><thead><tr><th style="width:36px"><span class="cb" id="cbAll"></span></th><th>Claim #</th><th>Payor</th><th>Facility</th><th>Client</th><th>Billed</th><th>DOS</th><th>Last touch</th><th>Owner</th><th>Status</th></tr></thead><tbody id="qrows"></tbody></table>
+          </section>
+
+          <!-- CHECKOUT -->
+          <section class="screen" id="s-checkout">
+            <h2 class="pg">Claims</h2>
+            <div class="co">
+              <div class="card"><h4>Claims queue summary</h4><p style="font-size:13px;font-weight:600;margin-bottom:10px">You assigned 3 claims to yourself</p>
+                <b style="font-size:13px">Selected claims</b><ul><li>Total claims: 5</li><li>Assigned: 3</li><li>Not assigned: 2</li></ul>
+                <div class="note"><b>Note:</b> 2 claims are already assigned to another collector</div>
+                <button class="btn" id="workClaim" style="width:100%;justify-content:center">Work first claim</button></div>
+              <div class="col"><h5 style="background:var(--ok)">Assigned claims</h5><div>CLM-480215</div><div>CLM-480377</div><div>CLM-480402</div></div>
+              <div class="col"><h5 style="background:#475467">Not assigned</h5><div>CLM-479981 · Marco Ruiz</div><div>CLM-480456 · Julia Park</div></div>
+            </div>
+          </section>
+
+          <!-- CLAIM -->
+          <section class="screen" id="s-claim">
+            <div class="ctabwrap"><div class="ctab">Claim CLM-480215</div><button class="btn" id="nextClaim" style="margin-bottom:6px">Next claim</button></div>
+            <div class="sumbar">
+              <div class="sumrow"><div>Total amount <b>$5,500.00</b></div><div>Current balance <b>$3,200.00</b></div><div>Funding source <span class="pill">Cigna</span></div><div>Recent activity: Claim submitted to Cigna on <b>Jun 1</b></div></div>
+              <div class="assoc" id="assoc"><b style="font-weight:500">Associated claims</b><span id="assocEmpty" style="color:var(--t3)">None yet</span></div>
+            </div>
+            <div class="tabs" id="tabs">
+              <div data-t="note">New note</div><div data-t="instr">Instructions</div><div data-t="sug" class="on">Claim suggestions</div><div data-t="hist">Claim history</div><div data-t="patient">Patient information</div><div data-t="visit">Visit details</div><div data-t="bill">Billables</div><div data-t="payor">Payor information</div><div data-t="faq">FAQ</div>
+              <div id="searchBtn" style="margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--t3)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</div>
+            </div>
+            <div class="ws">
+              <div class="left">
+                <h4>Basic claim information</h4>
+                <div class="kv"><b>Claim ID</b><span>CLM-480215</span><b>Billed</b><span>$5,500.00</span><b>Current</b><span>$3,200.00</span><b>Facility</b><span>Riverside Center</span><b>Queue</b><span>Billing</span></div>
+                <h4>Basic patient information</h4>
+                <div class="kv"><b>Patient</b><span>Emma Hollis</span><b>Address</b><span>18 Linden Ave, Nashua NH</span></div>
+                <h4>Basic payor information</h4>
+                <div class="kv"><b>Insurance</b><u>Cigna Behavioral</u><b>Payor ID</b><span>CG-62308</span><b>Channel</b><span>Portal, then call</span><b>Phone</b><span>(800) 555-0142</span></div>
+              </div>
+              <div class="right">
+                <div class="panel" data-p="note"><h3>New note</h3>
+                  <div class="form"><label>Contact type</label><div class="seg" id="ctype"><span>Portal</span><span class="on" id="ctCall">Call</span><span>Email</span></div>
+                  <label>Outcome</label><div class="seg" id="outc"><span id="oc1">Pending payment</span><span>Denied</span><span>Need records</span></div>
+                  <label>Note</label><div class="in area" id="noteTxt"><span style="color:var(--t3)">What happened on this call?</span></div>
+                  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn sec">Cancel</button><button class="btn" id="saveNote">Save note</button></div></div>
+                </div>
+                <div class="panel" data-p="instr"><h3>Instructions</h3><div class="hist"><div><b>Check portal status first</b><small>Cigna updates claim status in the portal within 24 h</small></div><div><b>Call if no update after 30 days</b><small>Ask for claim status, payment date and check number</small></div><div><b>Group associated claims</b><small>Up to 3 claims per call with this payor</small></div></div></div>
+                <div class="panel on" data-p="sug"><h3>Claim suggestions</h3><p style="font-size:13px;color:var(--t3);margin:-6px 0 12px">Same patient and payor, open balance. Add them to this call</p><div id="sugList"></div></div>
+                <div class="panel" data-p="hist"><h3>Claim history</h3><div class="hist"><div><b>Claim submitted to Cigna</b><small>Jun 1 · Electronic</small></div><div><b>Acknowledged by payor</b><small>Jun 3 · 277CA accepted</small></div><div><b>Partial payment received</b><small>Jun 20 · $2,300.00</small></div><div><b>Assigned to Daniela Ortiz</b><small>Today · Billing queue</small></div></div></div>
+                <div class="panel" data-p="patient"><h3>Patient information</h3><div class="fields"><div><b>Name</b><span>Emma Hollis</span></div><div><b>DOB</b><span>04/12/2016</span></div><div><b>Member ID</b><span>CG-88412-07</span></div><div><b>Guardian</b><span>Laura Hollis</span></div><div><b>Phone</b><span>(603) 555-0188</span></div><div><b>Address</b><span>18 Linden Ave, Nashua NH</span></div></div></div>
+                <div class="panel" data-p="visit"><h3>Visit details</h3><div class="fields"><div><b>DOS</b><span>05/22/2025</span></div><div><b>Claim type</b><span>Professional</span></div><div><b>Rendering NPI</b><span>1902837465</span></div><div><b>Rendering provider</b><span>Sims, Falit</span></div><div><b>Facility</b><span>Riverside Center</span></div><div><b>Facility phone</b><span>(603) 555-0110</span></div></div><div class="fields"><div><b>City</b><span>Nashua</span></div><div><b>State</b><span>NH</span></div><div><b>Zip code</b><span>03060</span></div></div></div>
+                <div class="panel" data-p="bill"><h3>Billables</h3><div class="fields"><div><b>DOS from</b><span>05/22/2025</span></div><div><b>DOS to</b><span>05/22/2025</span></div><div><b>Authorization</b><span>AUTH-97153</span></div><div><b>POS</b><span>11</span></div><div><b>TOS</b><span>14</span></div><div><b>Modifier</b><span>XE</span></div></div><div class="fields" style="border:none"><div><b>Unit price</b><span>$285.00</span></div><div><b>Units</b><span>14</span></div><div><b>Amount billed</b><span>$5,500.00</span></div></div></div>
+                <div class="panel" data-p="payor"><h3>Payor information</h3><div class="sub">Primary payor</div><div class="fields"><div><b>Payor name</b><span>Cigna Behavioral Health</span></div><div><b>Payor ID</b><span>CG-62308</span></div><div><b>Website</b><span>cignaforhcp.com</span></div><div><b>Phone</b><span>(800) 555-0142</span></div><div><b>Fax</b><span>(800) 555-0199</span></div><div><b>Claims per call</b><span>Up to 3</span></div></div></div>
+                <div class="panel" data-p="faq"><h3>Cigna FAQ</h3>
+                  <div class="faq">
+                    <div class="col2"><h4>FAQ</h4>
+                      <div class="qa" id="qa1"><b>Can I end the call while on hold?<span>+</span></b><p>No. Hold times with this payor are long, so stay on the line until a representative answers</p></div>
+                      <div class="qa" id="qa2"><b>Can I ask for a supervisor?<span>+</span></b><p>Yes. Ask for a supervisor when the representative can't give you accurate claim information</p></div>
+                      <div class="qa"><b>How many claims per call?<span>+</span></b><p>Up to 3 claims per call. Add associated claims before you dial</p></div>
+                    </div>
+                    <div class="col2"><h4>Supervisor tips</h4>
+                      <div class="tipc"><small>Carmen L. · Supervisor · this week</small>Complete all security questions before asking about a claim. If you can't, ask for a supervisor instead</div>
+                      <div class="tipc"><small>Carmen L. · Supervisor · last week</small>Write down the reference number at the start of every call</div>
+                    </div>
+                  </div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="scrim" id="scrim"><div class="spop"><div class="search" style="color:var(--ink)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="sq"></span><span class="caret"></span></div><div id="sres"></div></div></div>
+      <div class="toast" id="toast"><b>Note saved</b><span id="toastT">Logged on 3 claims</span></div>
+    </div>
+  </div>
+</div>
+<div id="cur"></div>
+<div id="ctrl"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* fit */
+function fit(){const st=$('#stage');const k=Math.min(innerWidth/1600,innerHeight/1000);st.style.transform=`translate(${(innerWidth-1600*k)/2}px,${(innerHeight-1000*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+/* data */
+const PAY=['Cigna Behavioral','Aetna','BCBS','Optum Behavioral','United Healthcare'];
+const FAC=['Riverside Center','Maple Clinic','Nashua North','Lakeview ABA'];
+const CL=['Emma Hollis','Noah Grant','Ava Brooks','Liam Ortega','Mia Chen','Ethan Ross','Zoe Patel','Lucas Kim','Ella Ward','Owen Diaz','Ruby Lane','Jack Moore'];
+const own=['—','—','—','Marco Ruiz','—','—','Julia Park','—','—','—','—','—'];
+$('#qrows').innerHTML=CL.map((c,i)=>`<tr data-i="${i}"><td><span class="cb"></span></td><td>CLM-${[480215,480377,480402,479981,480011,480433,480456,480470,480488,480491,480502,480519][i]}</td><td>${PAY[i%5]}</td><td>${FAC[i%4]}</td><td>${c}</td><td>$${(2100+i*317).toLocaleString()}.00</td><td>05/${String(10+i).padStart(2,'0')}/2025</td><td>06/${String(2+i).padStart(2,'0')}/2025</td><td>${own[i]}</td><td>${own[i]==='—'?'<span class="badge">Open</span>':'<span class="badge gray">Assigned</span>'}</td></tr>`).join('');
+const SUG=[['CLM-480377','Cigna Behavioral · DOS 05/29/2025 · $1,840.00'],['CLM-480402','Cigna Behavioral · DOS 06/05/2025 · $2,120.00'],['CLM-480433','Cigna Behavioral · DOS 06/12/2025 · $960.00']];
+$('#sugList').innerHTML=SUG.map((s,i)=>`<div class="sug"><div><a>Claim ${s[0]}</a><small>${s[1]}</small></div><button class="btn sm" data-add="${i}">Add to associated claims</button></div>`).join('');
+/* nav */
+const URL={home:'summary',queue:'claims',checkout:'claims/assigned',claim:'claims/CLM-480215'};
+function go(s){$$('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));$('#rHome').classList.toggle('on',s==='home');$('#rClaims').classList.toggle('on',s!=='home');$('#url').textContent='app.connectrcm.com/'+URL[s]}
+function tab(t){$$('#tabs [data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.p===t))}
+$$('.rail [data-go]').forEach(r=>r.onclick=()=>go(r.dataset.go));
+$('#tabs').onclick=e=>{const t=e.target.closest('[data-t]');if(t)tab(t.dataset.t)};
+$('#startTask').onclick=()=>go('queue');
+$('#workClaim').onclick=()=>{go('claim');tab('sug')};
+$('#nextClaim').onclick=()=>toast('Next claim','CLM-480377 is ready');
+/* queue select */
+function updSel(){const n=$$('#qrows .cb.on').length;$('#selCount').textContent=n+' selected'}
+$('#qrows').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;const cb=tr.querySelector('.cb');cb.classList.toggle('on');tr.classList.toggle('sel',cb.classList.contains('on'));updSel()};
+$('#assignBtn').onclick=()=>$('#assignMenu').classList.toggle('on');
+$('#toMe').onclick=()=>{$('#assignMenu').classList.remove('on');go('checkout')};
+/* suggestions */
+const added=new Set();
+$('#sugList').onclick=e=>{const b=e.target.closest('[data-add]');if(!b||added.has(b.dataset.add))return;added.add(b.dataset.add);b.textContent='Added';b.classList.add('done');$('#assocEmpty').style.display='none';
+  const c=document.createElement('span');c.className='chip';c.innerHTML=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>${SUG[b.dataset.add][0]}`;$('#assoc').appendChild(c)};
+/* faq */
+$$('.qa').forEach(q=>q.onclick=()=>q.classList.toggle('open'));
+$$('.seg span').forEach(s=>s.onclick=()=>{s.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===s))});
+/* search */
+const IDX=[['Payor information','Cigna Behavioral Health · Payor ID CG-62308','payor'],['Payor phone','(800) 555-0142 · Claims per call: up to 3','payor'],['FAQ','Can I end the call while on hold?','faq']];
+$('#searchBtn').onclick=()=>openSearch('');
+function openSearch(q){$('#scrim').classList.add('on');renderS(q)}
+function renderS(q){$('#sq').textContent=q;const r=q?IDX.filter(x=>(x[0]+x[1]).toLowerCase().includes(q.toLowerCase())):IDX;$('#sres').innerHTML=r.map(x=>`<div class="row" data-j="${x[2]}"><span class="av">${x[0][0]}</span><div>${x[0].replace(new RegExp(q,'i'),m=>'<mark>'+m+'</mark>')}<small>${x[1]}</small></div></div>`).join('')}
+$('#scrim').onclick=e=>{const r=e.target.closest('[data-j]');$('#scrim').classList.remove('on');if(r)tab(r.dataset.j)};
+/* note */
+$('#saveNote').onclick=()=>{toast('Note saved',added.size?'Logged on '+(1+added.size)+' claims':'Logged on this claim');const w=$('#worked');w.textContent=+w.textContent+1+added.size};
+function toast(a,b){$('#toast b').textContent=a;$('#toastT').textContent=b;$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),2400)}
+
+/* ===== tour ===== */
+const T={token:0,speed:1};const sleep=async ms=>{const t=T.token;await new Promise(r=>setTimeout(r,ms*T.speed));if(t!==T.token)throw 'stop'};
+const cur=$('#cur');let cx=innerWidth/2,cy=innerHeight/2;
+async function moveTo(el){const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const d=Math.hypot(x-cx,y-cy);const dur=Math.min(900,300+d*.6)*T.speed;cur.style.opacity=1;cur.style.transitionDuration=dur+'ms,200ms';cur.style.transform=`translate(${x}px,${y}px)`;cx=x;cy=y;await sleep(dur/T.speed+80)}
+async function tap(s,after=600){const e=typeof s==='string'?$(s):s;if(!e)return;await moveTo(e);cur.classList.add('down');await sleep(160);cur.classList.remove('down');e.click();await sleep(after)}
+async function type(el,text){el.innerHTML='';for(const ch of text){el.textContent+=ch;await sleep(28)}}
+function hideCur(){cur.style.opacity=0}
+function steps(list,i){$('#steps').innerHTML=list.map((s,k)=>`<span class="${k===i?'on':''}"><b>${k+1}</b>${s}</span>`).join('')}
+function cap(t){const h=$('#capT');h.style.opacity=0;setTimeout(()=>{h.textContent=t;h.style.opacity=1},250)}
+function reset(){go('home');tab('sug');$$('#qrows .cb').forEach(c=>c.classList.remove('on'));$$('#qrows tr').forEach(t=>t.classList.remove('sel'));updSel();added.clear();$$('#assoc .chip').forEach(c=>c.remove());$('#assocEmpty').style.display='';$('#sugList').innerHTML=SUG.map((s,i)=>`<div class="sug"><div><a>Claim ${s[0]}</a><small>${s[1]}</small></div><button class="btn sm" data-add="${i}">Add to associated claims</button></div>`).join('');$$('.qa').forEach(q=>q.classList.remove('open'));$('#noteTxt').innerHTML='<span style="color:var(--t3)">What happened on this call?</span>';$('#worked').textContent=0;$('#scrim').classList.remove('on')}
+const flows=[
+ {key:'home',name:'Home',title:'A clear starting point for every shift',steps:['Queue status at a glance','Task of the day','Training in context'],run:async tk=>{go('home');steps(flows[0].steps,0);await sleep(1400);steps(flows[0].steps,1);await moveTo($('.task'));await sleep(900);steps(flows[0].steps,2);await moveTo($('.player'));await sleep(1200)}},
+ {key:'queue',name:'Claim queue',title:'Pick claims and take ownership in two clicks',steps:['Start the task','Select claims','Assign to me','See what was assigned'],run:async tk=>{go('home');steps(flows[1].steps,0);await sleep(500);await tap('#startTask',700);steps(flows[1].steps,1);for(const i of [0,1,2,3,6]){if(tk!==T.token)return;await tap($$('#qrows tr')[i],250)}await sleep(400);steps(flows[1].steps,2);await tap('#assignBtn',500);await tap('#toMe',800);steps(flows[1].steps,3);await sleep(1600)}},
+ {key:'claim',name:'Claim workspace',title:'Everything about a claim, one tab away',steps:['Summary always visible','Visit details','Billables','Payor information'],run:async tk=>{go('claim');tab('sug');steps(flows[2].steps,0);await moveTo($('.sumbar'));await sleep(1000);steps(flows[2].steps,1);await tap('[data-t=visit]',1300);steps(flows[2].steps,2);await tap('[data-t=bill]',1300);steps(flows[2].steps,3);await tap('[data-t=payor]',1400)}},
+ {key:'assoc',name:'Associated claims',title:'Work related claims in the same call',steps:['Suggested claims','Add to this call','One call, three claims'],run:async tk=>{go('claim');tab('sug');steps(flows[3].steps,0);await moveTo($('#sugList'));await sleep(800);steps(flows[3].steps,1);await tap('[data-add="0"]',600);await tap('[data-add="1"]',700);steps(flows[3].steps,2);await moveTo($('#assoc'));await sleep(1400)}},
+ {key:'faq',name:'Payor FAQ',title:'Payor rules and supervisor tips before you dial',steps:['Search any claim field','Payor FAQ','Supervisor tips'],run:async tk=>{go('claim');tab('sug');steps(flows[4].steps,0);await tap('#searchBtn',300);await type($('#sq'),'payor');renderS('payor');await sleep(700);await tap($('#sres .row'),900);steps(flows[4].steps,1);await tap('[data-t=faq]',500);await tap('#qa1',700);await tap('#qa2',900);steps(flows[4].steps,2);await moveTo($('.tipc'));await sleep(1400)}},
+ {key:'note',name:'Call note',title:'Log one note for every claim on the call',steps:['Contact type','Outcome','Write the note','Saved on every claim'],run:async tk=>{go('claim');tab('note');steps(flows[5].steps,0);await sleep(400);await tap('#ctCall',400);steps(flows[5].steps,1);await tap('#oc1',400);steps(flows[5].steps,2);await moveTo($('#noteTxt'));await type($('#noteTxt'),'Spoke with rep Ana, ref #CG-20931. Claims in process, payment expected in 14 days.');await sleep(400);steps(flows[5].steps,3);await tap('#saveNote',1800)}}
+];
+async function run(list,loop){const tk=++T.token;reset();try{await sleep(300);do{for(const f of list){cap(f.title);await f.run(tk);await sleep(500)}if(loop){reset();await sleep(300)}}while(loop)}catch(e){if(e!=='stop')console.error(e)}if(tk===T.token)hideCur()}
+$('#ctrl').innerHTML='<button class="pri" data-a="all">▶ Play all flows</button>'+flows.map((f,i)=>`<button data-f="${i}">${f.name}</button>`).join('')+'<button data-a="stop">■ Stop</button><button data-a="hide">Hide controls (H)</button>';
+$('#ctrl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)run([flows[+b.dataset.f]]);else if(b.dataset.a==='all')run(flows);else if(b.dataset.a==='stop'){T.token++;hideCur()}else document.body.classList.toggle('no-controls')};
+addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')document.body.classList.toggle('no-controls')});
+steps(flows[0].steps,0);
+const fromHash=()=>{const h=location.hash.slice(1);if(h==='embed'){document.body.classList.add('no-controls');setTimeout(()=>run(flows,true),700)}else if(h.startsWith('embed-')){const f=flows.filter(f=>f.key===h.slice(6));document.body.classList.add('no-controls');setTimeout(()=>run(f.length?f:flows,true),700)}};
+fromHash();addEventListener('hashchange',fromHash);
+</script>
+</body>
+</html>

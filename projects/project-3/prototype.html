@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role-based dashboards — interactive prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--b:#1A4FA3;--b2:#1D4C9A;--side1:#173E8C;--side2:#1E57B8;--bg:#F4F6FA;--ink:#1F2A44;--t2:#4A5468;--t3:#8A93A6;--line:#E6E9F0;
+--sp:#A9A6F4;--mp:#5DB7F1;--sch:#F7C46A;--pen:#F17C7C;--spc:#3B2D77;--done:#4FB8C4;--canc:#C95BC2;--sched:#F5B861;--cb:#7B4FE0;--cr:#18C3B4;--cc:#AFC0F7}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Poppins,system-ui,sans-serif;background:#0B1B3F;overflow:hidden;color:var(--ink)}
+#stage{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;padding:34px 40px 40px;
+ background:radial-gradient(900px 500px at 12% 0%,#1E4C9E 0%,transparent 60%),radial-gradient(700px 500px at 100% 100%,#163A80 0%,transparent 60%),#0B1B3F}
+.cap{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;height:86px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;color:#A9C3F5}
+.cap h1{color:#fff;font-size:30px;letter-spacing:-.01em;margin-top:8px;font-weight:600;transition:opacity .3s}
+.steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:760px}
+.steps span{font-size:12.5px;color:#C7D5F5;border:1px solid rgba(199,213,245,.3);border-radius:999px;padding:6px 12px;display:flex;gap:8px;align-items:center;transition:all .3s}
+.steps span b{font-size:11px;opacity:.7}
+.steps span.on{background:#2E6BE0;border-color:#2E6BE0;color:#fff}
+.browser{height:840px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.bbar{height:34px;background:#EEF0F4;display:flex;align-items:center;gap:8px;padding:0 14px;flex:none}
+.bbar i{width:11px;height:11px;border-radius:50%}
+.bbar .url{margin-left:14px;background:#fff;border-radius:6px;height:22px;width:440px;font-size:11.5px;color:#667085;display:flex;align-items:center;padding:0 10px}
+.app{flex:1;display:flex;min-height:0;position:relative}
+/* sidebar */
+.side{width:214px;flex:none;background:linear-gradient(180deg,var(--side1),var(--side2));color:#fff;padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;letter-spacing:.02em;padding:2px 4px 10px}
+.logo i{width:30px;height:30px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center}
+.who{background:rgba(255,255,255,.08);border-radius:12px;padding:12px;text-align:center}
+.who .av{width:38px;height:38px;border-radius:50%;background:#2E6BE0;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.who b{display:block;font-size:13px;font-weight:500}
+.who small{font-size:10.5px;opacity:.75}
+.rolebtn{margin-top:10px;background:#fff;color:var(--ink);border-radius:6px;padding:7px 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;position:relative}
+.rolemenu{position:absolute;left:0;right:0;top:36px;background:#fff;border-radius:8px;box-shadow:0 16px 32px -8px rgba(0,0,0,.35);padding:5px;display:none;z-index:20;text-align:left}
+.rolemenu.on{display:block}
+.rolemenu div{padding:7px 9px;border-radius:6px;font-size:12px;color:var(--ink)}
+.rolemenu div:hover,.rolemenu div.on{background:#EAF1FF;color:var(--b)}
+.nav{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.nav div{padding:8px 10px;border-radius:7px;display:flex;gap:10px;align-items:center;opacity:.85}
+.nav div.on{background:rgba(255,255,255,.14);opacity:1}
+/* main */
+.mainwrap{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.topbar{height:46px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px;font-size:13px;color:var(--b);flex:none}
+.topbar .r{margin-left:auto;display:flex;gap:14px;color:var(--b)}
+#main{flex:1;overflow:auto;padding:18px 22px 40px;scroll-behavior:auto}
+.ph h2{font-size:26px;color:var(--b);font-weight:600}
+.ph p{font-size:12px;color:var(--t3);margin:2px 0 14px}
+.today{background:#fff;border-radius:8px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.today b{color:var(--b);font-weight:500;font-size:14px}
+.today span{font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.c{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(16,24,40,.06);display:flex;flex-direction:column;min-width:0;transition:box-shadow .3s,transform .3s}
+.c.focus{box-shadow:0 0 0 2px #2E6BE0,0 12px 30px -10px rgba(46,107,224,.45)}
+.ch{padding:12px 16px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ch h3{font-size:14px;color:var(--b);font-weight:500}
+.ch small{font-size:10.5px;color:var(--t3);display:block;margin-top:1px}
+.cb{padding:12px 16px;flex:1;position:relative}
+.sel{border:1px solid #D0D5DD;border-radius:5px;padding:4px 8px;font-size:10.5px;display:flex;gap:16px;align-items:center;color:var(--t2);white-space:nowrap;cursor:pointer}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s9{grid-column:span 9}.s12{grid-column:span 12}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:10.5px}
+th{background:var(--b2);color:#fff;font-weight:500;padding:6px 8px;text-align:left;white-space:nowrap}
+td{padding:5px 8px;color:var(--t2);white-space:nowrap;border-bottom:1px solid #F1F3F7}
+tr:nth-child(even) td{background:#F8F9FC}
+tr.tot td{font-weight:600;color:var(--ink);background:#fff}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:9.5px;color:var(--t3);margin-top:8px}
+.leg i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:1px}
+.pill{display:inline-block;color:#fff;border-radius:999px;padding:1px 8px;font-size:9.5px}
+.big{font-size:52px;font-weight:700;color:var(--b);line-height:1;text-align:center}
+.bigsub{text-align:center;font-size:12px;color:var(--t2);margin-top:6px;line-height:1.35}
+.upd{font-size:12.5px;line-height:1.65;color:var(--ink)}
+.c.mid .cb{display:flex;flex-direction:column;justify-content:center}
+.ul{display:flex;flex-direction:column}
+.ul div{display:grid;grid-template-columns:8px 1fr;gap:4px 10px;padding:9px 0;border-bottom:1px solid #F1F3F7;font-size:12px;color:var(--ink);line-height:1.4}
+.ul div:first-child{padding-top:2px}.ul div:last-child{border-bottom:0}
+.ul i{width:7px;height:7px;border-radius:50%;background:#2E6BE0;margin-top:5px}
+.ul i.o{background:#D0D5DD}
+.ul small{grid-column:2;font-size:10.5px;color:var(--t3)}
+.ctx{text-align:center;font-size:11px;color:var(--t3);margin-top:14px;padding-top:12px;border-top:1px solid #F1F3F7}
+/* appointments */
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tabs div{flex:1;text-align:center;font-size:12px;padding:6px;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent}
+.tabs div.on{color:var(--b);font-weight:600;border-color:var(--b)}
+.appt{background:#F4F5F7;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:11px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px}
+.appt .ar1,.appt .ar2{display:flex;justify-content:space-between;gap:10px}
+.appt .ar1 b{font-weight:600;font-size:12px;color:var(--ink)}
+.appt .ar2{margin-top:4px;color:var(--t2);font-size:10.5px}
+.appt .loc{display:flex;gap:3px;align-items:center}
+.appt>div{grid-column:1}
+.appt .open{grid-column:2;grid-row:1/3;border-left:1px solid #D0D5DD;padding-left:10px;display:flex}
+.tabs small{font-size:9.5px;font-weight:400;color:var(--t2);border-left:1px solid #D0D5DD;padding-left:6px;margin-left:4px}
+/* hours */
+.hrs{display:flex;justify-content:center;gap:22px;align-items:center;margin-top:4px}
+.hrs b{display:block;font-size:44px;font-weight:600;text-align:center;line-height:1.05}
+.hrs small{font-size:12px;color:var(--t2);display:block;text-align:center;margin-top:4px;line-height:1.35}
+.hdiv{width:1px;height:58px;background:#D0D5DD}
+.pct{font-size:44px;font-weight:700;color:#F7931E;text-align:center;margin-top:14px;line-height:1}
+/* caseload */
+.cl{font-size:11px;color:var(--t2)}
+.cl div{margin-bottom:6px}
+.cl i{display:inline-block;height:7px;border-radius:2px;vertical-align:middle;margin-right:6px;transition:width .8s}
+/* charts */
+svg text{font-family:Poppins,sans-serif}
+.bar{cursor:pointer;transition:opacity .2s}
+.tip{position:absolute;background:#3B4150;color:#fff;font-size:10px;border-radius:5px;padding:6px 8px;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;z-index:5}
+.tip.on{opacity:1}
+.tip div{display:flex;gap:6px;align-items:center}
+.tip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.cancelnums{display:flex;flex-direction:column;gap:6px;padding-right:16px;border-right:1px solid var(--line);text-align:center}
+.cancelnums b{font-size:24px;font-weight:500;color:var(--ink)}
+.cancelnums b small{font-size:13px}
+.cancelnums span{font-size:11px;font-weight:600;display:block}
+.svc{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.svcsum{background:#F8F9FC;border-radius:8px;padding:12px;font-size:11px}
+.svcsum div{display:flex;justify-content:space-between;padding:3px 0;color:var(--t2)}
+.svcsum div:first-child{font-weight:600;color:var(--ink);font-size:12px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.ok{display:inline-flex;width:13px;height:13px;border-radius:3px;background:#3BAA35;align-items:center;justify-content:center}
+.ok::after{content:"";width:6px;height:3px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.donutwrap{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
+.donutwrap .lbl{font-size:12px;margin-bottom:6px}
+#role-fade{transition:opacity .35s}
+/* tour */
+#cur{position:fixed;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(16,24,40,.75);box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:9999;pointer-events:none;opacity:0;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+#cur.down{background:rgba(46,107,224,.45)}
+#ctrl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:900px;background:rgba(11,27,63,.92);padding:8px;border-radius:14px;z-index:10000}
+#ctrl button{font:500 13px Poppins;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 12px;cursor:pointer}
+#ctrl button.pri{background:#2E6BE0;border-color:#2E6BE0}
+body.no-controls #ctrl{display:none}
+#sc-pause-pill{position:fixed;left:50%;bottom:16px;transform:translate(-50%,12px);background:rgba(11,27,63,.9);color:#fff;font:500 12px/1 Poppins,sans-serif;padding:8px 14px;border-radius:999px;display:flex;gap:8px;align-items:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:10001}
+#sc-pause-pill i{width:7px;height:7px;border-radius:50%;background:#5DB7F1;animation:scpulse 1.4s infinite}
+@keyframes scpulse{50%{opacity:.3}}
+body.sc-paused #sc-pause-pill{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="cap">
+    <div><div class="eyebrow">CURATIVE AI · ROLE-BASED DASHBOARDS</div><h1 id="capT">One login, a dashboard built for each role</h1></div>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="browser">
+    <div class="bbar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><div class="url">app.curativeai.com/dashboard</div></div>
+    <div class="app">
+      <aside class="side">
+        <div class="logo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A4FA3" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></svg></i>Curative AI</div>
+        <div class="who"><div class="av" id="avt">MR</div><b id="uname">Maya Reyes</b><small id="uemail">Bedford, NH</small>
+          <div class="rolebtn" id="roleBtn"><span id="roleLbl">RBT</span><span>▾</span>
+            <div class="rolemenu" id="roleMenu"></div></div></div>
+        <div class="nav"><div class="on">▸ Dashboard</div><div>Team</div><div>Clients</div><div>Organization</div><div>Locations</div><div>Services</div><div>Funding sources</div><div>Qualifications</div></div>
+      </aside>
+      <div class="mainwrap">
+        <div class="topbar"><span style="font-size:18px">☰</span>Schedule<div class="r"><span>🔔</span><span>?</span><span>●</span></div></div>
+        <div id="main"><div id="role-fade"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="cur"></div>
+<div id="ctrl"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/1000);$('#stage').style.transform=`translate(${(innerWidth-1600*k)/2}px,${(innerHeight-1000*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+/* ---------- dummy data ---------- */
+const N=['Liam Carter','Ava Morgan','Noah Bennett','Emma Brooks','Lucas Hayes','Mia Foster','Ethan Price','Zoe Turner','Owen Reed','Ella Ward','Jack Hughes','Ruby Cole'];
+const STAFF=['Sofia Diaz','James Kim','Olivia Grant','Daniel Moss','Hannah Lee','Marcus Hall'];
+const CAT=[['sp','Scholarship provider'],['mp','Mid. payor'],['sch','Scholarship'],['pen','Pending'],['spc','Special case']];
+const cv=k=>`var(--${k})`;const catOf=i=>CAT[[0,1,2,0,3,4,1,2,0,1,2,3][i%12]][0];
+const legend=(items=CAT)=>`<div class="leg">${items.map(([k,l])=>`<span><i style="background:${cv(k)}"></i>${l}</span>`).join('')}</div>`;
+const card=(cls,title,sub,body,extra='',id='')=>`<section class="c ${cls}" ${id?`id="${id}"`:''}><div class="ch"><div><h3>${title}</h3><small>${sub}</small></div>${extra}</div><div class="cb">${body}</div></section>`;
+const sel=t=>`<div class="sel">${t}<span>▾</span></div>`;
+function tbl(cols,rows,tot){return `<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}${tot?`<tr class="tot">${tot.map(x=>`<td>${x}</td>`).join('')}</tr>`:''}</tbody></table>`}
+const nm=i=>`<span class="dot" style="background:${cv(catOf(i))}"></span>${N[i%12]}`;
+const r=(a,b,s)=>{const x=Math.sin(s*999)*10000;return Math.round(a+(x-Math.floor(x))*(b-a))};
+/* ---------- modules ---------- */
+const M={
+ updates:(cls='s3')=>card(cls,'Updates','News and reminders','<div class="ul"><div><i></i>Session notes now sync automatically to client charts<small>Today · Product</small></div><div><i></i>Close every session before 6 p.m. so your hours count this week<small>Mon · Operations</small></div><div><i class="o"></i>New help center articles on reauthorizations<small>May 28 · Support</small></div></div>'),
+ hours:(cls='s3')=>card(cls+' mid','Hours per week','Hours in the current week','<div class="hrs"><div><b style="color:#1E73C8">10</b><small>Scheduled<br>hours</small></div><div class="hdiv"></div><div><b style="color:#3BAA35">7</b><small>Rendered<br>hours</small></div></div><div class="pct" id="pct">70%</div><div class="bigsub">Rendered<br>percentage</div>','','m-hours'),
+ appts:(cls='s5',who='BCBA')=>card(cls,'Appointments','Scheduled services',`<div class="tabs" id="apTabs"><div class="on" data-t="0">Today <small>Tue, 4th</small></div><div data-t="1">Upcoming</div></div><div id="apList"></div>`,'','m-appts'),
+ caseload:(cls='s3')=>card(cls,'Current caseload','Payor status of clients',`<div style="text-align:center;font-size:12px;font-weight:600;margin-bottom:8px">Total clients: 15</div><div class="cl">${[['sp',5],['mp',2],['sch',5],['pen',2],['spc',1]].map(([k,v],i)=>`<div>${CAT.find(c=>c[0]===k)[1]}<br><i data-w="${v*22}" style="width:0;background:${cv(k)}"></i>${String(v).padStart(2,'0')}</div>`).join('')}</div>`,'','m-caseload'),
+ completedChart:(cls='s8')=>card(cls,'Completed hours per scholarship provider','Trailing 7 weeks, current and upcoming week',`<div id="chartA"></div>${legend([['done','Completed hours'],['canc','Canceled hours'],['sched','Scheduled hours']])}<div class="tip" id="tipA"></div>`,sel('Client'),'m-completed'),
+ avgTx:(cls='s4')=>card(cls+' mid','Average Tx plan hours','Hours prescribed to my clients','<div><div class="big">12</div><div class="bigsub">Hours per week</div><div class="ctx">Across 15 active clients</div></div>'),
+ newClients:(cls='s6',bcba)=>card(cls,'New clients assigned','Opportunities by stage',`<div class="donutwrap"><div><div class="lbl">New clients <b>14</b></div><div id="donut"></div></div>${tbl(bcba?['BCBA','Client','Since','Stage','Days']:['Client','Since','Stage','Days'],[0,1,2,3,4].map(i=>bcba?[i<2?'To be assigned':STAFF[i],N[i+2],`05/${10+i}/2025`,['Auth. pending','Diagnosis','Assessment','Waiting Tx plan','Waiting services'][i],r(2,15,i)]:[N[i+2],`05/${10+i}/2025`,['Auth. pending','Diagnosis','Assessment','Waiting Tx plan','Waiting services'][i],r(1,9,i)]))}</div>${legend([['done','Auth. pending'],['sch','Diagnosis'],['canc','Assessment'],['pen','Waiting Tx plan'],['sched','Waiting services']])}`,'','m-new'),
+ reauth:(cls='s6')=>card(cls,'Reauthorizations','Expiring authorizations, next 60 days',tbl(['Client','Expires in','Service','Auth. exp.','Due'],[30,30,45,45,60,60].map((d,i)=>[nm(i),`<span class="pill" style="background:${d===30?'#D92D20':d===45?'#2E6BE0':'#344054'}">${d} days</span>`,['97155, 97156','97155','97153','97155, 97156','97153','97155'][i],`06/${10+i*3}/2025`,`06/${2+i*3}/2025`]))+legend(),'','m-reauth'),
+ quals:(cls='s7',role='RBT')=>card(cls,'Qualifications','Credentials about to expire',tbl(['Staff','Role','Credential','Legacy #','NPI'],STAFF.map((s,i)=>[s,i%3?role:'BCBA',`<span class="pill" style="background:${['#D92D20','#D92D20','#F79009','#2E6BE0','#344054','#2E6BE0'][i]}">${['No credential','Expired','1 day left','42 days left','57 days left','42 days left'][i]}</span>`,i<2?'Pending':48210+i*317,i<2?'Pending':1902837+i*11]))+`<div class="leg"><span><i style="background:#D92D20"></i>Critical</span><span><i style="background:#F79009"></i>Less than 30 days</span><span><i style="background:#2E6BE0"></i>Less than 45 days</span><span><i style="background:#344054"></i>Less than 60 days</span></div>`,'','m-quals'),
+ util:(cls='s12')=>card(cls,'Utilization numbers','Utilized hours per client',tbl(['Client','Service','Auth./week','Auth. total','Used','Scheduled','Available','Missed'],[0,1,2,3,4].map(i=>[nm(i),['Direct therapy','Caregiver training','Direct therapy','Supervision','Direct therapy'][i],r(10,25,i),r(200,420,i+1),r(80,300,i+2),r(10,40,i+3),r(20,120,i+4),r(0,9,i+5)]),['<b>Total</b>','','',1460,920,130,410,22])+legend(),sel('Service'),'m-util'),
+ billable:(cls,title,who)=>card(cls,title,'Trailing total billable hours',tbl([who,'Service','Auth./week','−4 wk','−3 wk','−2 wk','−1 wk','This week','Scheduled','+1 wk','+2 wk'],[0,1,2,3].map(i=>[who==='Client'?nm(i):STAFF[i],['Direct therapy','Supervision','Caregiver training','Direct therapy'][i],r(10,30,i),r(8,30,i+1),r(8,30,i+2),r(8,30,i+3),r(8,30,i+4),r(5,20,i+5),r(10,30,i+6),r(10,30,i+7),r(10,30,i+8)]),['<b>Total</b>','',80,72,75,81,77,52,88,90,86])+legend(),sel('Service')),
+ completedSvc:(cls='s12')=>card(cls,'Completed services','Trailing total completed services, 1 month',tbl(['Client','Tx plan hrs','−2 wk','−1 wk','This week rendered','This week scheduled','+1 wk','+2 wk'],[0,1,2].map(i=>[nm(i),r(10,25,i),r(8,22,i+1),r(8,22,i+2),r(4,15,i+3),r(10,22,i+4),r(10,22,i+5),r(10,22,i+6)]),['<b>Total</b>',54,46,49,31,52,55,53])+legend(),'','m-csvc'),
+ clientCanc:(cls='s8')=>card(cls,'Client cancellations','Canceled appointments per client, 1 month',tbl(['Client','Canceled by','−4 wk','−3 wk','−2 wk','−1 wk','Current','+1 wk'],[0,1,2,3].map(i=>[nm(i),i%2?'Staff':'Client',r(0,3,i),r(0,3,i+1),r(0,3,i+2),r(0,3,i+3),r(0,2,i+4),0]),['<b>Total</b>','',5,4,6,3,2,0])+legend(),sel('Cancellations')),
+ cancellations:(cls='s9')=>card(cls,'Cancellations','By BCBA, RBT and clients, last 7 days',`<div style="display:flex;gap:16px"><div class="cancelnums"><div><b>42<small>h</small></b><span style="color:var(--cb)">BCBA</span></div><div><b>67<small>h</small></b><span style="color:var(--cr)">RBT</span></div><div><b>31<small>h</small></b><span style="color:var(--cc)">Clients</span></div></div><div style="flex:1"><div id="chartB"></div>${legend([['cb','BCBA'],['cr','RBT'],['cc','Clients']])}</div></div><div class="tip" id="tipB"></div>`,'','m-canc'),
+ serviceStatus:(cls='s8')=>card(cls,'Service status','Last 24 hours',`<div class="svc">${tbl(['Client','Staff','Service','Time','State'],[0,1,2,3,4].map(i=>[nm(i),'RBT '+STAFF[i+1].split(' ')[0],['Direct therapy','Caregiver training','Direct therapy','Supervision','Direct therapy'][i],`${8+i}:00 – ${11+i}:00`,'<span class="ok"></span>']))}<div class="svcsum"><div><span>✔ Rendered</span><span>96</span></div><div><span>Scheduled</span><span>12</span></div><div><span>Error</span><span>2</span></div><div><span>Duplicated</span><span>1</span></div><div><span>Auth. pending</span><span>4</span></div><div><span>Canceled</span><span>6</span></div></div></div>`,sel('Status'),'m-svc'),
+ newList:(cls='s4')=>card(cls,'New clients','In the last month',tbl(['Client','Date'],[5,6,7,8,9].map(i=>[N[i],`05/${12+i}/2025`]))),
+ clientsMgmt:(cls='s12')=>card(cls,'Clients under management','Payor status information',tbl(['Client','Tx plan','Payor','R.R. direct','R.R. protocol','R.R. caregiving','Converted','Primary BCBA','Primary RBT'],[0,1,2,3,4].map(i=>[nm(i),r(15,30,i),['Cigna','Aetna','BCBS','Optum','Medicaid'][i],'$'+r(50,70,i),'$'+r(60,80,i+1),'$'+r(40,60,i+2),`04/${10+i}/2025`,STAFF[i%3],STAFF[3+i%3]]))+legend(),sel('Client type'),'m-mgmt'),
+ noService:(cls='s6')=>card(cls,'No direct service in the last 7 days','Clients pending to schedule',tbl(['Client','Days without service','Since'],[3,4,5,6,7].map((i,k)=>[nm(i),`<b style="color:${k<2?'#D92D20':'inherit'}">${12-k*2} days</b>`,`05/${2+k*2}/2025`]))+legend(),'','m-nosvc'),
+ providers:(cls='s3')=>card(cls+' mid','Scholarship providers','Active','<div><div style="text-align:center;color:var(--b);font-size:14px">All clinics</div><div class="big" style="margin-top:8px">79</div><div class="bigsub">Total scholarship providers</div><div class="ctx">+6 this month</div></div>','','m-prov'),
+ missing:(cls='s3')=>card(cls,'Scholarships missing services','Services missing from the Tx plan',tbl(['Scholarship','Utilization'],[0,1,2,3,4].map(i=>[N[i+4],`<b style="color:${i<2?'#D92D20':'inherit'}">${[41,48,62,66,71][i]}%</b>`]))),
+ sched4:(cls='s12')=>card(cls,'Schedule, 4 weeks','Clients with less than 85% of units utilized',tbl(['Scholarship provider','Primary RBT','Primary BCBA','Service','Auth./week','−4 wk','−3 wk','−2 wk','−1 wk','Current','+1 wk'],[0,1,2,3].map(i=>[nm(i),STAFF[3+i%3],STAFF[i%3],'Direct therapy',r(15,30,i),...[1,2,3,4,5,6].map(k=>{const v=r(60,99,i*7+k);return `<span style="color:${v<75?'#D92D20':'inherit'}">${v}%</span>`})])),'','m-sched')
+};
+/* ---------- roles ---------- */
+const ROLES={
+ rbt:{lbl:'RBT',user:['Maya Reyes','MR'],sub:'Summary of your sessions for today and this week',build:()=>[M.updates('s3'),M.hours('s3'),M.appts('s6'),M.completedSvc('s12'),M.billable('s12','Billable hours','Client'),M.clientCanc('s12'),M.quals('s12','RBT')]},
+ bcba:{lbl:'BCBA',user:['Valentina Lopera','VL'],sub:'Summary of your caseload and what needs attention',build:()=>[M.updates('s3'),M.caseload('s3'),M.appts('s6'),M.completedChart('s9'),M.avgTx('s3'),M.newClients('s6'),M.reauth('s6'),M.quals('s12','RBT'),M.util('s12'),M.billable('s12','RBT billable hours','RBT')]},
+ cd:{lbl:'Clinical Director',user:['Grace Whitman','GW'],sub:'Summary of clinical outcomes and compliance',build:()=>[M.updates('s3'),M.completedChart('s9'),M.clientsMgmt('s12'),M.newClients('s8',1),M.caseload('s4'),M.noService('s6'),M.reauth('s6'),M.util('s12')]},
+ doo:{lbl:'Director of Operations',user:['Andrés Molina','AM'],sub:'Summary of your team capacity and operations',build:()=>[M.updates('s3'),M.cancellations('s9'),M.util('s12'),M.serviceStatus('s9'),M.avgTx('s3'),M.quals('s8','RBT'),M.newList('s4'),M.billable('s12','BCBA billable hours','BCBA')]},
+ ed:{lbl:'Executive Director',user:['Helen Park','HP'],sub:'Summary of the organization\'s health',build:()=>[M.updates('s3'),M.cancellations('s9'),M.newClients('s9',1),M.providers('s3'),M.serviceStatus('s9'),M.missing('s3'),M.sched4('s12'),M.quals('s12','RBT')]}
+};
+$('#roleMenu').innerHTML=Object.entries(ROLES).map(([k,v])=>`<div data-r="${k}">${v.lbl}</div>`).join('');
+let ROLE='rbt';
+function render(role){ROLE=role;const R=ROLES[role];$('#roleLbl').textContent=R.lbl;$('#uname').textContent=R.user[0];$('#avt').textContent=R.user[1];
+ $$('#roleMenu div').forEach(d=>d.classList.toggle('on',d.dataset.r===role));
+ const f=$('#role-fade');f.style.opacity=0;setTimeout(()=>{
+ f.innerHTML=`<div class="ph"><h2>Dashboard</h2><p>${R.sub}</p></div><div class="today"><b>Scholarships today (all locations)</b><span>🏢 40 clients</span></div><div class="grid">${R.build().join('')}</div>`;
+ $('#main').scrollTop=0;hydrate();f.style.opacity=1},role===render.last?0:250);render.last=role}
+$('#roleBtn').onclick=e=>{const d=e.target.closest('[data-r]');if(d){render(d.dataset.r);$('#roleMenu').classList.remove('on');return}$('#roleMenu').classList.toggle('on')};
+/* ---------- hydrate interactive bits ---------- */
+function hydrate(){
+ const ap=$('#apList');if(ap){const show=t=>{$$('#apTabs div').forEach(d=>d.classList.toggle('on',+d.dataset.t===t));ap.innerHTML=[0,1,2].map(i=>{const k=i+t*3;return `<div class="appt"><div class="ar1"><b>Client: ${N[k]}</b><b>${['8:00','10:30','1:00','9:00','11:00','2:30'][k]} to ${['10:00','12:30','3:00','11:00','1:00','4:30'][k]} ${k%3==2?'p.m':'a.m'}</b></div><div class="ar2"><span>Service: ${['97153','97155','97153','97156','97153','97155'][k]}</span><span>${ROLE==='rbt'?'BCBA':'RBT'}: ${STAFF[k]}</span><span class="loc"><svg width="11" height="11" viewBox="0 0 24 24" fill="#1A4FA3"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>${['Bedford, NH','Home','Nashua, NH'][i]}</span></div><span class="open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E73C8" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div>`}).join('')};show(0);$('#apTabs').onclick=e=>{const d=e.target.closest('[data-t]');if(d)show(+d.dataset.t)}}
+ $$('.cl i').forEach(i=>setTimeout(()=>i.style.width=i.dataset.w+'px',150));
+ const A=$('#chartA');if(A){const W=820,H=170,data=[[6,2,0],[3,1,0],[14,2,0],[12,2,0],[14,6,0],[9,4,0],[13,1,0],[5,3,2],[0,1,5]];const bw=34,gap=(W-40-data.length*bw)/data.length;const sc=v=>v*5.5;
+  let s=`<svg width="100%" viewBox="0 0 ${W} ${H+24}">`;[0,5,10,15,20,25].forEach(v=>{const y=H-sc(v);s+=`<line x1="30" x2="${W}" y1="${y}" y2="${y}" stroke="#EEF0F4"/><text x="0" y="${y+3}" font-size="9" fill="#8A93A6">${v}</text>`});
+  data.forEach((d,i)=>{const x=40+i*(bw+gap)+gap/2;let y=H;[['done',d[0]],['canc',d[1]],['sched',d[2]]].forEach(([k,v])=>{if(!v)return;y-=sc(v);s+=`<rect class="bar" data-i="${i}" x="${x}" y="${y}" width="${bw}" height="${sc(v)}" fill="${getComputedStyle(document.body).getPropertyValue('--'+k)}"/>`});s+=`<text x="${x+bw/2}" y="${H+14}" font-size="8.5" text-anchor="middle" fill="${i===7?'#1F2A44':'#8A93A6'}" ${i===7?'font-weight="600"':''}>${['Apr 7','Apr 14','Apr 21','Apr 28','May 5','May 12','May 19','This wk','Next wk'][i]}</text>`});
+  A.innerHTML=s+'</svg>';A.onmousemove=e=>{const b=e.target.closest('.bar');const t=$('#tipA');if(!b){t.classList.remove('on');return}const d=data[b.dataset.i];t.innerHTML=`<div><i style="background:var(--done)"></i>${d[0]} completed hours</div><div><i style="background:var(--canc)"></i>${d[1]} canceled hours</div>${d[2]?`<div><i style="background:var(--sched)"></i>${d[2]} scheduled hours</div>`:''}`;tipAt(t,b)};A.onmouseleave=()=>$('#tipA').classList.remove('on')}
+ const B=$('#chartB');if(B){const W=640,H=150,data=[[48,70,40],[52,64,38],[20,26,14],[90,6,4],[52,66,40],[36,46,28]];const gw=80,gap=(W-40-data.length*gw)/data.length;
+  let s=`<svg width="100%" viewBox="0 0 ${W} ${H+22}">`;[0,25,50,75,100].forEach(v=>{const y=H-v*1.4;s+=`<line x1="30" x2="${W}" y1="${y}" y2="${y}" stroke="#EEF0F4"/><text x="0" y="${y+3}" font-size="9" fill="#8A93A6">${v}</text>`});
+  data.forEach((d,i)=>{const x=40+i*(gw+gap)+gap/2;['cb','cr','cc'].forEach((k,j)=>{s+=`<rect class="bar" data-i="${i}" x="${x+j*26}" y="${H-d[j]*1.4}" width="24" height="${d[j]*1.4}" fill="${getComputedStyle(document.body).getPropertyValue('--'+k)}" rx="2"/>`});s+=`<text x="${x+38}" y="${H+14}" font-size="9" text-anchor="middle" fill="#8A93A6">${['Mon','Tue','Wed','Thu','Fri','Sat'][i]}</text>`});
+  B.innerHTML=s+'</svg>';B.onmousemove=e=>{const b=e.target.closest('.bar');const t=$('#tipB');if(!b){t.classList.remove('on');return}const d=data[b.dataset.i];t.innerHTML=`<b style="font-weight:600">Cancellations · ${['Mon','Tue','Wed','Thu','Fri','Sat'][b.dataset.i]}</b><div><i style="background:var(--cb)"></i>BCBA ${d[0]}h</div><div><i style="background:var(--cr)"></i>RBT ${d[1]}h</div><div><i style="background:var(--cc)"></i>Clients ${d[2]}h</div>`;tipAt(t,b)};B.onmouseleave=()=>$('#tipB').classList.remove('on')}
+ const D=$('#donut');if(D){const vals=[[3,'done','Auth. pending'],[3,'sch','Diagnosis'],[3,'canc','Assessment'],[2,'pen','Waiting Tx plan'],[3,'sched','Waiting services']];let a=-Math.PI/2,s='<svg width="140" height="140" viewBox="0 0 140 140">';const tot=14;
+  vals.forEach(([v,k,l],i)=>{const a2=a+v/tot*Math.PI*2;const p=(r,t)=>[70+r*Math.cos(t),70+r*Math.sin(t)];const [x1,y1]=p(62,a),[x2,y2]=p(62,a2),[x3,y3]=p(36,a2),[x4,y4]=p(36,a);s+=`<path class="bar seg" data-l="${v} · ${l}" d="M${x1},${y1}A62,62 0 0 1 ${x2},${y2}L${x3},${y3}A36,36 0 0 0 ${x4},${y4}Z" fill="${getComputedStyle(document.body).getPropertyValue('--'+k)}"/>`;a=a2});
+  D.innerHTML=s+'<text x="70" y="68" text-anchor="middle" font-size="18" font-weight="600" fill="#1F2A44">14</text><text x="70" y="84" text-anchor="middle" font-size="9" fill="#8A93A6">clients</text></svg>';
+  D.onmouseover=e=>{const g=e.target.closest('.seg');$$('#donut .seg').forEach(x=>x.style.opacity=g&&x!==g?.35:1)};D.onmouseleave=()=>$$('#donut .seg').forEach(x=>x.style.opacity=1)}
+}
+function tipAt(t,b){const c=t.parentNode.getBoundingClientRect(),r=b.getBoundingClientRect(),k=c.width/t.parentNode.offsetWidth;t.style.left=((r.left-c.left)/k+r.width/k+8)+'px';t.style.top=((r.top-c.top)/k-6)+'px';t.classList.add('on')}
+/* ---------- tour ---------- */
+const T={token:0,speed:1.3};const sleep=async ms=>{const t=T.token;await new Promise(r=>setTimeout(r,ms*T.speed));if(t!==T.token)throw 'stop'};
+const cur=$('#cur');let cx=innerWidth/2,cy=innerHeight/2;
+async function moveTo(el,dx=.5,dy=.5){const r=el.getBoundingClientRect();const x=r.left+r.width*dx,y=r.top+r.height*dy;const d=Math.hypot(x-cx,y-cy);const dur=Math.min(900,300+d*.6);cur.style.opacity=1;cur.style.transitionDuration=dur+'ms,200ms';cur.style.transform=`translate(${x}px,${y}px)`;cx=x;cy=y;await sleep(dur+80)}
+async function tap(s,after=600){const e=typeof s==='string'?$(s):s;if(!e)return;await moveTo(e);cur.classList.add('down');await sleep(160);cur.classList.remove('down');e.click();await sleep(after)}
+async function hover(el){await moveTo(el);el.dispatchEvent(new MouseEvent('mousemove',{bubbles:true}));el.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))}
+async function scrollToCard(id){const m=$('#main'),el=$('#'+id);if(!el)return;const target=Math.max(0,el.offsetTop-m.offsetTop-12);const from=m.scrollTop,dist=target-from,dur=Math.min(1600,600+Math.abs(target-from)*1.2);const t0=performance.now();
+ await new Promise(res=>{const step=now=>{const p=Math.min(1,(now-t0)/dur);m.scrollTop=from+dist*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);p<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)});await sleep(150)}
+async function focus(id,ms=1400){const el=$('#'+id);if(!el)return;await scrollToCard(id);el.classList.add('focus');await moveTo(el.querySelector('.ch'),.3,.5);await sleep(ms);el.classList.remove('focus')}
+async function scrollAll(){const m=$('#main');cur.style.opacity=0;await sleep(400);{const f0=m.scrollTop;for(let p=0;p<=1;p+=.03){m.scrollTop=f0*(1-p*p*(3-2*p));await sleep(16)}m.scrollTop=0;await sleep(900)}const max=m.scrollHeight-m.clientHeight;while(m.scrollTop<max-1){m.scrollTop=Math.min(max,m.scrollTop+1.6);await sleep(16)}await sleep(1800);const from=m.scrollTop;for(let p=0;p<=1;p+=.04){m.scrollTop=from*(1-p*p*(3-2*p));await sleep(16)}m.scrollTop=0;await sleep(500)}
+function steps(list,i){$('#steps').innerHTML=list.map((s,k)=>`<span class="${k===i?'on':''}"><b>${k+1}</b>${s}</span>`).join('')}
+function cap(t){const h=$('#capT');h.style.opacity=0;setTimeout(()=>{h.textContent=t;h.style.opacity=1},250)}
+async function switchRole(r){await tap('#roleBtn',350);await tap(`#roleMenu [data-r="${r}"]`,700)}
+const flows=[
+ {key:'rbt',name:'RBT',title:'RBTs start with today\'s sessions',steps:['Switch to RBT','Today\'s appointments','Hours this week','Completed services','Full dashboard'],run:async()=>{steps(flows[0].steps,0);await switchRole('rbt');steps(flows[0].steps,1);await focus('m-appts',600);await tap('#apTabs [data-t="1"]',900);await tap('#apTabs [data-t="0"]',500);steps(flows[0].steps,2);await focus('m-hours',1200);steps(flows[0].steps,3);await focus('m-csvc',1300);steps(flows[0].steps,flows[0].steps.length-1);await scrollAll()}},
+ {key:'bcba',name:'BCBA',title:'BCBAs see their caseload and what expires soon',steps:['Switch to BCBA','Current caseload','Hours by provider','Reauthorizations','Full dashboard'],run:async()=>{steps(flows[1].steps,0);await switchRole('bcba');steps(flows[1].steps,1);await focus('m-caseload',1200);steps(flows[1].steps,2);await focus('m-completed',300);for(const i of [4,7]){await hover($$('#chartA .bar').find(b=>b.dataset.i==i));await sleep(1100)}$('#tipA').classList.remove('on');steps(flows[1].steps,3);await focus('m-reauth',1500);steps(flows[1].steps,flows[1].steps.length-1);await scrollAll()}},
+ {key:'cd',name:'Clinical Director',title:'Clinical Directors catch clients without service',steps:['Switch to CD','Clients under management','New clients by stage','No service in 7 days','Full dashboard'],run:async()=>{steps(flows[2].steps,0);await switchRole('cd');steps(flows[2].steps,1);await focus('m-mgmt',1200);steps(flows[2].steps,2);await focus('m-new',300);for(const s of $$('#donut .seg').slice(0,3)){await hover(s);await sleep(600)}$('#donut').dispatchEvent(new MouseEvent('mouseleave'));steps(flows[2].steps,3);await focus('m-nosvc',1500);steps(flows[2].steps,flows[2].steps.length-1);await scrollAll()}},
+ {key:'doo',name:'Director of Operations',title:'Directors of Operations track team capacity',steps:['Switch to DoO','Cancellations','Utilization','Service status','Full dashboard'],run:async()=>{steps(flows[3].steps,0);await switchRole('doo');steps(flows[3].steps,1);await focus('m-canc',300);for(const i of [3,4]){await hover($$('#chartB .bar').find(b=>b.dataset.i==i));await sleep(1200)}$('#tipB').classList.remove('on');steps(flows[3].steps,2);await focus('m-util',1300);steps(flows[3].steps,3);await focus('m-svc',1500);steps(flows[3].steps,flows[3].steps.length-1);await scrollAll()}},
+ {key:'ed',name:'Executive Director',title:'Executive Directors see the organization\'s health',steps:['Switch to ED','Scholarship providers','Cancellation trends','4-week utilization','Full dashboard'],run:async()=>{steps(flows[4].steps,0);await switchRole('ed');steps(flows[4].steps,1);await focus('m-prov',1200);steps(flows[4].steps,2);await focus('m-canc',300);await hover($$('#chartB .bar').find(b=>b.dataset.i==3));await sleep(1300);$('#tipB').classList.remove('on');steps(flows[4].steps,3);await focus('m-sched',1600);steps(flows[4].steps,flows[4].steps.length-1);await scrollAll()}},
+];
+let LAST={list:flows,idx:0};T.running=false;
+async function run(list,loop,start=0){const tk=++T.token;T.running=true;document.body.classList.remove('sc-paused');LAST={list,idx:start};try{await sleep(300);let i=start;do{for(;i<list.length;i++){LAST.idx=i;const f=list[i];cap(f.title);await f.run();await sleep(1600)}i=0}while(loop)}catch(e){if(e!=='stop')console.error(e)}if(tk===T.token){T.running=false;cur.style.opacity=0}}
+/* pause on real interaction, resume after 7 s idle (embed) */
+let idleT=null;const pill=document.createElement('div');pill.id='sc-pause-pill';pill.innerHTML='<i></i>Your turn · autoplay resumes after 7 s idle';document.body.appendChild(pill);
+function userActive(e){if(!e.isTrusted||!document.body.classList.contains('embed'))return;if(e.target.closest&&e.target.closest('#ctrl'))return;if(T.running){T.token++;T.running=false;cur.style.opacity=0;$$('.c.focus').forEach(c=>c.classList.remove('focus'));$$('.tip').forEach(t=>t.classList.remove('on'))}document.body.classList.add('sc-paused');clearTimeout(idleT);idleT=setTimeout(()=>{document.body.classList.remove('sc-paused');run(LAST.list,true,LAST.idx)},7000)}
+/* view-only */
+$('#ctrl').innerHTML='<button class="pri" data-a="all">▶ Play all roles</button>'+flows.map((f,i)=>`<button data-f="${i}">${f.name}</button>`).join('')+'<button data-a="stop">■ Stop</button><button data-a="hide">Hide controls (H)</button>';
+$('#ctrl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)run([flows[+b.dataset.f]]);else if(b.dataset.a==='all')run(flows);else if(b.dataset.a==='stop'){T.token++;cur.style.opacity=0}else document.body.classList.toggle('no-controls')};
+addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')document.body.classList.toggle('no-controls')});
+render('rbt');steps(['RBT','BCBA','Clinical Director','Director of Operations','Executive Director'],0);
+const fromHash=()=>{const h=location.hash.slice(1);if(!h.startsWith('embed'))return;document.body.classList.add('no-controls','embed');const k=h.slice(6);const f=flows.filter(x=>x.key===k);setTimeout(()=>run(f.length?f:flows,true),700)};
+fromHash();addEventListener('hashchange',fromHash);
+</script>
+</body>
+</html>
