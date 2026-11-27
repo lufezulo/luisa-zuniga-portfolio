@@ -1951,3 +1951,8 @@ html.theme-anim, html.theme-anim * {
   background: none;
 }
 .topbar .theme-toggle span { display: none; }
+
+/* About: photo stays in view while reading the bio (desktop) */
+@media (min-width: 1024px) {
+  .about-hero-img { position: sticky; top: 32px; align-self: start; }
+}
