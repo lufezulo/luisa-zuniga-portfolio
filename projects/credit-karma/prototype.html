@@ -34,7 +34,7 @@ body{font-family:Inter,system-ui,sans-serif;background:#0E2A1A;overflow:hidden;c
 .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:32px;border-radius:20px;background:#0A0A0A;z-index:30}
 .sbar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font:600 15px Inter;z-index:25}
 .scr{position:absolute;inset:0;padding:64px 20px 96px;overflow:hidden;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .35s;background:var(--warm)}
-.scr.off{transform:translateX(100%);opacity:0}.scr.back{transform:translateX(-30%);opacity:0}
+.scr:not(#s-home){z-index:21}.scr.off{transform:translateX(100%);opacity:0}.scr.back{transform:translateX(-30%);opacity:0}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .top .bk{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
 .top .bk svg{width:18px;height:18px}
