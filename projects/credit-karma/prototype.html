@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credit Karma Money v1 — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#008600;--g7:#006B00;--g9:#0E3B12;--mint:#DFF5E1;--lime:#B8F27C;--ink:#1A1A1A;--t2:#4A4F55;--t3:#8A9097;--line:#E6E8EA;--warm:#F6F4EF;--card:#fff}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:#0E2A1A;overflow:hidden;color:var(--ink)}
+#stage{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;padding:34px 48px 40px;background:#0E2A1A}
+.cap{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;height:86px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--lime)}
+.cap h1{color:#fff;font-size:30px;margin-top:8px;font-weight:700;letter-spacing:-.02em;transition:opacity .3s}
+.steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:760px}
+.steps span{font-size:12.5px;color:#CFE3D2;border:1px solid rgba(207,227,210,.3);border-radius:999px;padding:6px 12px;display:flex;gap:8px;align-items:center;transition:all .3s}
+.steps span b{font-size:11px;opacity:.7}.steps span.on{background:var(--lime);border-color:var(--lime);color:var(--g9);font-weight:600}.steps span.done{opacity:.5}
+.body{display:grid;grid-template-columns:1fr 420px 1fr;gap:40px;height:840px;align-items:center}
+/* side panels (bento) */
+.pan{display:flex;flex-direction:column;gap:16px}
+.box{border-radius:16px;padding:24px;transition:opacity .35s,transform .35s}
+.box.big{background:var(--lime);color:var(--g9)}
+.box.big small{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.box.big h2{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin-top:10px;font-weight:800}
+.box.dark{background:#16402A;color:#E7F3E9}
+.box.dark small{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+.box.dark p{font-size:16px;line-height:1.6;margin-top:10px}
+.box.warm{background:var(--warm);color:var(--ink)}
+.box.warm small{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.box.warm .kpi{font-size:44px;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.box.warm p{font-size:14px;color:var(--t2);margin-top:4px;line-height:1.5}
+.fade{opacity:0;transform:translateY(8px)}
+/* phone */
+.phone{width:420px;height:840px;border-radius:56px;background:#0A0A0A;padding:14px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),inset 0 0 0 2px #2b2b2b}
+.scrn{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--warm)}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:32px;border-radius:20px;background:#0A0A0A;z-index:30}
+.sbar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font:600 15px Inter;z-index:25}
+.scr{position:absolute;inset:0;padding:64px 20px 96px;overflow:hidden;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .35s;background:var(--warm)}
+.scr.off{transform:translateX(100%);opacity:0}.scr.back{transform:translateX(-30%);opacity:0}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top .bk{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.top .bk svg{width:18px;height:18px}
+.top h3{font-size:17px;font-weight:600}
+h2.t{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-bottom:8px}
+p.s{font-size:14px;color:var(--t2);line-height:1.5;margin-bottom:20px}
+.cardui{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.btn{height:52px;border-radius:999px;border:0;font:700 16px Inter;width:100%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s}
+.btn.dis{background:#C9CDD1;color:#fff}.btn.pr{transform:scale(.97);background:var(--g7)}
+.btn.ghost{background:transparent;color:var(--g)}
+.foot{position:absolute;left:20px;right:20px;bottom:34px}
+/* nav */
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px;z-index:20}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 11px Inter;color:var(--t3)}
+.nav svg{width:22px;height:22px}.nav .on{color:var(--g)}
+/* home */
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.hdr h2{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.av{width:36px;height:36px;border-radius:50%;background:var(--g9);color:var(--lime);font:700 13px/36px Inter;text-align:center}
+.bal{background:var(--g9);color:#fff;border-radius:20px;padding:20px;margin-bottom:12px}
+.bal small{font-size:13px;color:#B9D6BD}
+.bal .amt{font-size:40px;font-weight:800;letter-spacing:-.03em;margin:4px 0 14px}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qa div{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 6px;text-align:center;font:600 12px Inter;display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .3s}
+.qa svg{width:20px;height:20px}.qa .x{opacity:.35}
+.promo{background:var(--lime);border-radius:20px;padding:18px;display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.promo b{font-size:16px;color:var(--g9);display:block}.promo span{font-size:13px;color:#2C5A31}
+.mini{width:72px;height:46px;border-radius:7px;background:var(--g);position:relative;flex:none;box-shadow:0 6px 12px -6px rgba(0,0,0,.4)}
+.mini::after{content:"";position:absolute;left:8px;top:15px;width:12px;height:9px;border-radius:2px;background:#E9D48A}
+.row2{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.row2 b{font-size:15px}.row2 span{color:var(--t3);font-size:13px}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx i{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.tx i svg{width:18px;height:18px}
+.tx div{flex:1}.tx b{font-size:14px;display:block}.tx span{font-size:12px;color:var(--t3)}
+.tx em{font-style:normal;font-weight:700;font-size:14px}
+.ttl{font:700 15px Inter;margin:6px 0 8px;display:flex;justify-content:space-between}.ttl span{color:var(--g);font-size:13px}
+/* forms */
+.fl{background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:10px;border:1.5px solid transparent;transition:border-color .2s}
+.fl label{font-size:11.5px;color:var(--t3);display:block}.fl div{font-size:15px;min-height:22px;font-weight:500}
+.fl.f{border-color:var(--g)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--t2);line-height:1.45;margin-top:12px}
+.ck i{width:22px;height:22px;border-radius:6px;border:2px solid #9BA1A7;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;transition:all .2s}
+.ck.on i{background:var(--g);border-color:var(--g)}
+.ben{display:flex;gap:12px;align-items:center;padding:10px 0;font-size:14px;font-weight:500}
+.ben i{width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--g);display:flex;align-items:center;justify-content:center;flex:none}
+.ben i svg{width:16px;height:16px}
+/* big card */
+.bigcard{width:100%;height:206px;border-radius:18px;background:var(--g);position:relative;color:#fff;padding:20px;overflow:hidden;box-shadow:0 20px 30px -18px rgba(0,0,0,.5);margin-bottom:18px;transition:transform .6s,filter .4s}
+.bigcard::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(184,242,124,.25)}
+.bigcard .chip{position:absolute;left:20px;top:70px;width:40px;height:30px;border-radius:6px;background:#E9D48A}
+.bigcard .nm{position:absolute;left:20px;bottom:18px;font:600 13px Inter;letter-spacing:.06em}
+.bigcard .br{font:800 18px Inter;letter-spacing:-.02em}.bigcard .db{position:absolute;right:20px;bottom:18px;font:800 16px Inter;font-style:italic}
+.bigcard.lock{filter:grayscale(.85) brightness(.9)}
+/* tracker */
+.trk{position:relative;padding-left:30px}
+.trk div{position:relative;padding:0 0 22px}
+.trk div::before{content:"";position:absolute;left:-30px;top:2px;width:18px;height:18px;border-radius:50%;border:2px solid #C9CDD1;background:#fff}
+.trk div::after{content:"";position:absolute;left:-22px;top:22px;width:2px;height:calc(100% - 22px);background:#C9CDD1}
+.trk div:last-child::after{display:none}
+.trk div.d::before{background:var(--g);border-color:var(--g)}.trk div.d::after{background:var(--g)}
+.trk div.a::before{border-color:var(--g);box-shadow:0 0 0 5px var(--mint)}
+.trk b{font-size:15px;display:block}.trk span{font-size:13px;color:var(--t3)}
+/* activation */
+.otp{display:flex;gap:10px;justify-content:center;margin:8px 0 16px}
+.otp span{width:56px;height:64px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font:700 26px/62px Inter;text-align:center;transition:border-color .2s}
+.otp span.f{border-color:var(--g)}
+.dots{display:flex;gap:16px;justify-content:center;margin:10px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--g);transition:background .2s}.dots i.on{background:var(--g)}
+.ok{width:84px;height:84px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;margin:40px auto 20px;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.ok svg{width:40px;height:40px}.ok.on{transform:scale(1)}
+/* keypad */
+.amt2{font-size:56px;font-weight:800;letter-spacing:-.03em;text-align:center;margin:10px 0 6px}
+.from{display:flex;justify-content:center;gap:8px;font-size:13px;color:var(--t2);background:#fff;border-radius:999px;padding:8px 14px;width:max-content;margin:0 auto 14px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kp span{height:54px;border-radius:12px;font:600 24px/54px Inter;text-align:center;transition:background .15s}
+.kp span.pr{background:#E6EAE6}
+/* spend */
+.chartbox{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.chartbox .tot{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bar{display:grid;grid-template-columns:86px 1fr 56px;align-items:center;font-size:12.5px;gap:8px}
+.bar i{height:10px;border-radius:999px;background:#EEF0EE;overflow:hidden;display:block}
+.bar i b{display:block;height:100%;border-radius:999px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar em{font-style:normal;font-weight:700;text-align:right}
+/* toast */
+.toast{position:absolute;left:12px;right:12px;top:12px;background:rgba(255,255,255,.96);border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 12px 30px -10px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .5s cubic-bezier(.3,1.3,.5,1);z-index:40}
+.toast.on{transform:translateY(0)}
+.toast i{width:36px;height:36px;border-radius:9px;background:var(--g);flex:none}
+.toast b{font-size:13px;display:block}.toast span{font-size:13px;color:var(--t2)}
+#cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(26,26,26,.18);border:2px solid rgba(255,255,255,.9);pointer-events:none;z-index:99;opacity:0;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .2s,background .15s}
+#cur.down{background:rgba(0,134,0,.45)}
+#ctrl{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;z-index:100;background:rgba(0,0,0,.6);padding:8px;border-radius:12px}
+#ctrl button{font:500 12px Inter;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+body.no-controls #ctrl{display:none}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0M12 16l4-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 12.5h2M3 9h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M7 14h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 4v2M11 4v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.2 11h11L20 8H6.2M9 19.5h.01M17 19.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2M19 16v2M7.5 13h.01M16.5 13h.01M5 11h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 10v7M10 10v7M14 10v7M19 10v7M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</defs></svg>
+<div id="stage">
+ <div class="cap"><div><div class="eyebrow">CREDIT KARMA MONEY · V1 · CONCEPT RECREATION</div><h1 id="capT">From a credit score app to a card in your wallet</h1></div><div class="steps" id="steps"></div></div>
+ <div class="body">
+  <div class="pan" id="panL">
+   <div class="box big"><small id="bTag">Design decision</small><h2 id="bH">Money lives one tap away from the credit score</h2></div>
+   <div class="box dark"><small>Why</small><p id="bP">Members already open the app to check their score. Money sits in the same tab bar, so the card is something they discover, not something they need to go find.</p></div>
+  </div>
+  <div class="phone"><div class="scrn" id="scrn">
+   <div class="notch"></div><div class="sbar"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="toast" id="toast"><i></i><div><b>Purchase approved</b><span>$12.40 at Corner Coffee</span></div></div>
+
+   <!-- HOME -->
+   <section class="scr" id="s-home">
+    <div class="hdr"><h2>Money</h2><span class="av">LZ</span></div>
+    <div class="bal"><small>Available balance</small><div class="amt" id="hAmt">$0.00</div>
+     <div class="qa"><div id="qa1" class="x"><svg><use href="#i-plus"/></svg>Add money</div><div id="qa2" class="x"><svg><use href="#i-card"/></svg>Card</div><div id="qa3" class="x"><svg><use href="#i-list"/></svg>Activity</div></div></div>
+    <div class="promo" id="promo"><div class="mini"></div><div><b id="prB">Get your free debit card</b><span id="prS">Load it, spend anywhere in the US and see every purchase here</span></div></div>
+    <div class="cardui" id="recent" style="display:none"><div class="ttl">Recent activity<span id="seeAll">See all</span></div><div id="recentL"></div></div>
+   </section>
+
+   <!-- ADDRESS -->
+   <section class="scr off" id="s-addr">
+    <div class="top"><span class="bk"><svg><use href="#i-back"/></svg></span><h3>Order your card</h3></div>
+    <h2 class="t">Where should we mail your card?</h2><p class="s">It arrives in 7 to 10 business days. You can track it from the Money tab.</p>
+    <div class="fl" id="f1"><label>Full name</label><div id="v1"></div></div>
+    <div class="fl" id="f2"><label>Street address</label><div id="v2"></div></div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px"><div class="fl" id="f3"><label>City</label><div id="v3"></div></div><div class="fl" id="f4"><label>State</label><div id="v4"></div></div><div class="fl" id="f5"><label>ZIP</label><div id="v5"></div></div></div>
+    <div class="foot"><button class="btn dis" id="bAddr">Continue</button></div>
+   </section>
+
+   <!-- REVIEW -->
+   <section class="scr off" id="s-review">
+    <div class="top"><span class="bk"><svg><use href="#i-back"/></svg></span><h3>Review</h3></div>
+    <div class="bigcard"><span class="br">Money</span><span class="chip"></span><span class="nm">LUISA ZUNIGA</span><span class="db">DEBIT</span></div>
+    <div class="ben"><i><svg><use href="#i-shield"/></svg></i>No monthly fees</div>
+    <div class="ben"><i><svg><use href="#i-pin"/></svg></i>Use it anywhere in the US</div>
+    <div class="ben"><i><svg><use href="#i-list"/></svg></i>See every purchase in the app</div>
+    <div class="ck" id="agree"><i><svg width="14" height="14"><use href="#i-check"/></svg></i><span>I agree to the Account Agreement and E-Sign Consent.</span></div>
+    <div class="foot"><button class="btn dis" id="bOrder">Order card</button></div>
+   </section>
+
+   <!-- SHIPPING -->
+   <section class="scr off" id="s-ship">
+    <div class="ok on" style="margin-top:16px;width:64px;height:64px"><svg style="width:30px;height:30px"><use href="#i-check"/></svg></div>
+    <h2 class="t" style="text-align:center">Your card is on its way</h2><p class="s" style="text-align:center">We'll let you know when it ships and when it's out for delivery.</p>
+    <div class="cardui"><div class="trk">
+     <div class="d"><b>Ordered</b><span>Today</span></div><div class="d"><b>Printed</b><span>Tomorrow</span></div><div class="a"><b>Shipped</b><span>In 2 business days</span></div><div><b>Arrives</b><span>Est. 7 to 10 business days</span></div></div></div>
+    <div class="foot"><button class="btn" id="bDone">Done</button></div>
+   </section>
+
+   <!-- ACTIVATE -->
+   <section class="scr off" id="s-act">
+    <div class="top"><span class="bk"><svg><use href="#i-back"/></svg></span><h3>Activate card</h3></div>
+    <div class="bigcard lock" id="actCard"><span class="br">Money</span><span class="chip"></span><span class="nm">•••• 4821</span><span class="db">DEBIT</span></div>
+    <div id="act1"><h2 class="t" style="font-size:22px">Enter the last 4 digits on your card</h2>
+     <div class="otp" id="otp"><span></span><span></span><span></span><span></span></div></div>
+    <div id="act2" style="display:none"><h2 class="t" style="font-size:22px">Create a 4-digit PIN</h2><p class="s">You'll use it at ATMs and some checkouts.</p><div class="dots" id="pin"><i></i><i></i><i></i><i></i></div></div>
+    <div class="foot"><button class="btn dis" id="bAct">Continue</button></div>
+   </section>
+
+   <!-- ADD MONEY -->
+   <section class="scr off" id="s-add">
+    <div class="top"><span class="bk"><svg><use href="#i-back"/></svg></span><h3>Add money</h3></div>
+    <div class="amt2" id="amt2">$0</div>
+    <div class="from"><svg width="16" height="16" style="color:var(--g)"><use href="#i-bank"/></svg>From Linked checking ••6012</div>
+    <div class="kp" id="kp"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>.</span><span>0</span><span>⌫</span></div>
+    <div class="foot"><button class="btn dis" id="bAdd">Add</button></div>
+   </section>
+
+   <!-- SUCCESS GENERIC -->
+   <section class="scr off" id="s-ok">
+    <div class="ok" id="okI"><svg><use href="#i-check"/></svg></div>
+    <h2 class="t" style="text-align:center" id="okH">Card activated</h2><p class="s" style="text-align:center" id="okP">You can start using it right away.</p>
+   </section>
+
+   <!-- SPEND -->
+   <section class="scr off" id="s-spend">
+    <div class="top"><span class="bk"><svg><use href="#i-back"/></svg></span><h3>Activity</h3></div>
+    <div class="chartbox"><div class="row2"><span>Spent this month</span><span>June</span></div><div class="tot">$112.40</div>
+     <div class="bars" id="bars"></div></div>
+    <div class="cardui"><div class="ttl">Today</div><div id="allL"></div></div>
+   </section>
+
+   <nav class="nav"><div><svg><use href="#i-home"/></svg>Home</div><div><svg><use href="#i-gauge"/></svg>Credit</div><div class="on"><svg><use href="#i-wallet"/></svg>Money</div><div><svg><use href="#i-star"/></svg>Offers</div></nav>
+  </div></div>
+  <div class="pan" id="panR">
+   <div class="box warm"><small id="kT">Step</small><div class="kpi" id="kV">1 tab</div><p id="kP">Money joins Home, Credit and Offers in the tab bar.</p></div>
+   <div class="box dark"><small>Principle</small><p id="pP">Show what the card is for before asking for anything.</p></div>
+  </div>
+ </div>
+</div>
+<div id="cur"></div><div id="ctrl"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/1000);$('#stage').style.transform=`translate(${(innerWidth-1600*k)/2}px,${(innerHeight-1000*k)/2}px) scale(${k})`}addEventListener('resize',fit);fit();
+const T={token:0,speed:1,running:false};const sleep=async ms=>{const t=T.token;await new Promise(r=>setTimeout(r,ms*T.speed));if(t!==T.token)throw 'stop'};
+const cur=$('#cur');let cx=innerWidth/2,cy=innerHeight/2;
+async function moveTo(el){const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const d=Math.hypot(x-cx,y-cy);const dur=Math.min(850,280+d*.55);cur.style.opacity=1;cur.style.transitionDuration=dur+'ms,200ms,150ms';cur.style.transform=`translate(${x}px,${y}px)`;cx=x;cy=y;await sleep(dur+60)}
+async function tap(e,after=500){if(typeof e==='string')e=$(e);await moveTo(e);cur.classList.add('down');e.classList.add('pr');await sleep(170);cur.classList.remove('down');e.classList.remove('pr');await sleep(after)}
+let curS='s-home';
+function show(id,back){if(id===curS)return;const a=$('#'+curS),b=$('#'+id);a.className='scr '+(back?'off':'back');b.className='scr';curS=id}
+function steps(l,i){$('#steps').innerHTML=l.map((s,k)=>`<span class="${k===i?'on':k<i?'done':''}"><b>${k+1}</b>${s}</span>`).join('')}
+function cap(t){const h=$('#capT');h.style.opacity=0;setTimeout(()=>{h.textContent=t;h.style.opacity=1},250)}
+async function note(n){const bs=$$('.box');bs.forEach(b=>b.classList.add('fade'));await sleep(300);$('#bTag').textContent=n[0];$('#bH').textContent=n[1];$('#bP').textContent=n[2];$('#kT').textContent=n[3];$('#kV').textContent=n[4];$('#kP').textContent=n[5];$('#pP').textContent=n[6];bs.forEach(b=>b.classList.remove('fade'))}
+const TXS=[['Corner Coffee','Food and drink','-$12.40','#E8F4E9','#008600','i-cup'],['Fresh Market','Groceries','-$64.25','#FFF4DB','#9A6A00','i-cart'],['City Rideshare','Transport','-$35.75','#E7EEFF','#2F55E8','i-car'],['Added from Linked checking','Transfer','+$200.00','#DFF5E1','#006B00','i-bank']];
+const tx=t=>`<div class="tx"><i style="background:${t[3]};color:${t[4]}"><svg><use href="#${t[5]}"/></svg></i><div><b>${t[0]}</b><span>${t[1]}</span></div><em style="color:${t[2][0]==='+'?'#006B00':'#1A1A1A'}">${t[2]}</em></div>`;
+function money(v){return '$'+v.toFixed(2)}
+async function countTo(el,from,to,ms){const n=Math.max(1,Math.round(ms/30));for(let i=1;i<=n;i++){el.textContent=money(from+(to-from)*(i/n));await sleep(30)}}
+function setHome(ph){/* 0 no card,1 shipped,2 active $0,3 $200,4 spent */
+ const bal=[0,0,0,200,87.60][ph];$('#hAmt').textContent=money(bal);
+ ['#qa1','#qa2','#qa3'].forEach(q=>$(q).classList.toggle('x',ph<2));
+ const pr=$('#promo');pr.style.display=ph>=3?'none':'flex';
+ $('#prB').textContent=['Get your free debit card','Your card is on its way','Your card is active'][Math.min(ph,2)];
+ $('#prS').textContent=['Load it, spend anywhere in the US and see every purchase here','Arrives in 7 to 10 business days. Tap to activate it when it does','Add money to start using it'][Math.min(ph,2)];
+ $('#recent').style.display=ph>=4?'block':'none';$('#recentL').innerHTML=TXS.slice(0,3).map(tx).join('')}
+function reset(){$$('.scr').forEach(s=>s.className='scr off');$('#s-home').className='scr';curS='s-home';setHome(0);
+ ['v1','v2','v3','v4','v5'].forEach(v=>$('#'+v).textContent='');$$('.fl').forEach(f=>f.classList.remove('f'));$('#bAddr').classList.add('dis');$('#agree').classList.remove('on');$('#bOrder').classList.add('dis');
+ $$('#otp span').forEach(s=>{s.textContent='';s.classList.remove('f')});$$('#pin i').forEach(i=>i.classList.remove('on'));$('#act1').style.display='block';$('#act2').style.display='none';$('#bAct').classList.add('dis');$('#actCard').classList.add('lock');
+ $('#amt2').textContent='$0';$('#bAdd').classList.add('dis');$('#okI').classList.remove('on');$('#toast').classList.remove('on');$$('#bars i b').forEach(b=>b.style.width=0)}
+async function typeIn(f,v,txt){$('#'+f).classList.add('f');await moveTo($('#'+f));for(const ch of txt){$('#'+v).textContent+=ch;await sleep(45)}$('#'+f).classList.remove('f')}
+const CAT=[['Groceries',64.25,'#C98A00'],['Transport',35.75,'#2F55E8'],['Food and drink',12.40,'#008600']];
+$('#bars').innerHTML=CAT.map(c=>`<div class="bar"><span>${c[0]}</span><i><b style="background:${c[2]}" data-w="${c[1]/64.25*100}"></b></i><em>${money(c[1])}</em></div>`).join('');
+$('#allL').innerHTML=TXS.slice(0,3).map(tx).join('');
+const N={
+ order:['Design decision','Ask only what the card needs','Shipping is the one thing we can\'t do without, so the order flow is an address, one review screen and a single agreement.','Order flow','3 screens','Address, review and done. No extra questions.','Every screen has one job and one primary action.'],
+ track:['Design decision','Waiting is part of the product','A physical card takes days to arrive. A clear tracker turns that wait into progress instead of uncertainty.','Wait time','7–10 days','The tracker sets expectations from the first minute.','Tell people what happens next, before they have to ask.'],
+ act:['Design decision','Activation proves you hold the card','Typing the last 4 digits confirms the card arrived in the right hands. The PIN is created in the same flow, so it\'s done once.','Activation','2 steps','Last 4 digits, then a PIN. Nothing else.','Security steps should feel short, never skipped.'],
+ load:['Design decision','Loading money feels like sending it','A big amount and a keypad, with the funding account always visible. People know exactly where the money comes from.','Add money','1 screen','Amount, source and one button.','The source of the money is never hidden.'],
+ spend:['Design decision','Every swipe becomes a record','Each purchase shows up as a notification and lands in Activity, grouped by category, so people keep track of their spending without a spreadsheet.','This month','$112.40','Spent across 3 categories.','Spending data should answer a question, not just list rows.']};
+const flows=[
+ {key:'order',name:'Order the card',title:'Ordering the card takes three screens',steps:['Discover Money','Mailing address','Review and agree','Order placed'],run:async f=>{
+  steps(f.steps,0);await note(['Design decision','Money lives one tap away from the credit score','Members already open the app to check their score. Money sits in the same tab bar, so the card is something they discover, not something they need to go find.','Entry point','1 tab','Money joins Home, Credit and Offers in the tab bar.','Show what the card is for before asking for anything.']);await sleep(1600);
+  await tap('#promo',300);show('s-addr');steps(f.steps,1);await note(N.order);await sleep(600);
+  await typeIn('f1','v1','Luisa Zuniga');await typeIn('f2','v2','1428 Maple Ave, Apt 3');await typeIn('f3','v3','Austin');await typeIn('f4','v4','TX');await typeIn('f5','v5','78704');$('#bAddr').classList.remove('dis');await sleep(400);
+  await tap('#bAddr',200);show('s-review');steps(f.steps,2);await sleep(1400);await tap('#agree',200);$('#agree').classList.add('on');$('#bOrder').classList.remove('dis');await sleep(500);
+  await tap('#bOrder',200);show('s-ship');steps(f.steps,3);await note(N.track);await sleep(3200);await tap('#bDone',200);setHome(1);show('s-home',true);await sleep(1800)}},
+ {key:'activate',name:'Activate',title:'The card arrives and is ready in two steps',steps:['Card arrives','Last 4 digits','Create a PIN','Ready to use'],run:async f=>{
+  setHome(1);steps(f.steps,0);await note(N.act);await sleep(1400);await tap('#promo',300);show('s-act');steps(f.steps,1);await sleep(600);
+  const o=$$('#otp span');for(const [i,d] of [...'4821'].entries()){o[i].classList.add('f');o[i].textContent=d;await sleep(260)}$('#bAct').classList.remove('dis');await sleep(400);await tap('#bAct',300);
+  steps(f.steps,2);$('#act1').style.display='none';$('#act2').style.display='block';$('#bAct').classList.add('dis');await sleep(700);for(const i of $$('#pin i')){i.classList.add('on');await sleep(300)}$('#bAct').classList.remove('dis');await sleep(400);await tap('#bAct',200);
+  $('#actCard').classList.remove('lock');$('#okH').textContent='Card activated';$('#okP').textContent='You can start using it right away.';show('s-ok');steps(f.steps,3);await sleep(200);$('#okI').classList.add('on');await sleep(1800);setHome(2);$('#okI').classList.remove('on');show('s-home',true);await sleep(1600)}},
+ {key:'load',name:'Add money',title:'Loading the card feels like sending money',steps:['Add money','Enter amount','Confirm','Balance updated'],run:async f=>{
+  setHome(2);steps(f.steps,0);await note(N.load);await sleep(1200);await tap('#qa1',300);show('s-add');steps(f.steps,1);await sleep(500);
+  const k=$$('#kp span');let v='';for(const d of '200'){const key=k.find(x=>x.textContent===d);await tap(key,120);v+=d;$('#amt2').textContent='$'+v}$('#bAdd').classList.remove('dis');await sleep(500);
+  steps(f.steps,2);await tap('#bAdd',200);$('#okH').textContent='$200.00 added';$('#okP').textContent='It\'s ready to spend with your card.';show('s-ok');await sleep(200);$('#okI').classList.add('on');await sleep(1500);
+  $('#okI').classList.remove('on');setHome(2);show('s-home',true);steps(f.steps,3);await sleep(500);await countTo($('#hAmt'),0,200,900);$('#promo').style.display='none';await sleep(1600)}},
+ {key:'spend',name:'Track spending',title:'Every purchase lands in the app',steps:['Pay with the card','Purchase alert','Recent activity','Spending by category'],run:async f=>{
+  setHome(3);steps(f.steps,0);await note(N.spend);await sleep(1400);steps(f.steps,1);$('#toast').classList.add('on');await sleep(2200);$('#toast').classList.remove('on');
+  setHome(4);$('#hAmt').textContent=money(200);steps(f.steps,2);await countTo($('#hAmt'),200,87.60,900);await sleep(1400);await tap('#seeAll',300);show('s-spend');steps(f.steps,3);await sleep(400);
+  $$('#bars i b').forEach(b=>b.style.width=b.dataset.w+'%');await sleep(3200);show('s-home',true);await sleep(1200)}}];
+let LAST={list:flows,idx:0};
+async function run(list,loop){const tk=++T.token;T.running=true;try{await sleep(300);do{for(const f of list){reset();cur.style.opacity=0;cap(f.title);await f.run(f);await sleep(900)}}while(loop)}catch(e){if(e!=='stop')console.error(e)}if(tk===T.token){T.running=false;cur.style.opacity=0}}
+$('#ctrl').innerHTML='<button data-a="all">▶ Play all</button>'+flows.map((f,i)=>`<button data-f="${i}">${f.name}</button>`).join('')+'<button data-a="stop">■ Stop</button>';
+$('#ctrl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)run([flows[+b.dataset.f]]);else if(b.dataset.a==='all')run(flows);else{T.token++;cur.style.opacity=0}};
+reset();steps(flows[0].steps,0);
+const fromHash=()=>{const h=location.hash.slice(1);if(!h.startsWith('embed'))return;document.body.classList.add('no-controls','embed');T.speed=1.25;const f=flows.filter(x=>x.key===h.slice(6));setTimeout(()=>run(f.length?f:flows,true),700)};
+fromHash();addEventListener('hashchange',fromHash);
+</script></body></html>
