@@ -172,7 +172,6 @@ html, body {
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
-.nav-grid .nav-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .nav-card {
   border: 1px solid rgba(var(--ink-rgb), 0.1);
