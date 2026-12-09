@@ -71,3 +71,4 @@
 .wd-gal.tall{align-items:start}
 .wd-gal.tall .wd-fig img{aspect-ratio:auto;max-height:820px;object-fit:cover;object-position:top center}
 .wd-gal.tall .wd-fig.wide img{max-height:none}
+.ww-img img[src*="nem-cover"]{object-position:center}
