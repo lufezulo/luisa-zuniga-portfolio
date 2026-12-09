@@ -72,3 +72,8 @@
 .wd-gal.tall .wd-fig img{aspect-ratio:auto;max-height:820px;object-fit:cover;object-position:top center}
 .wd-gal.tall .wd-fig.wide img{max-height:none}
 .ww-img img[src*="nem-cover"]{object-position:center}
+/* Hero: logo variant, and mobile copy under the title */
+.wd-hero.logo{display:flex;align-items:center;justify-content:center;aspect-ratio:16/7}
+.wd-hero.logo img{width:auto;max-width:40%;max-height:60%}
+.wd-hero.wd-hero-m{display:none}
+@media(max-width:767px){.wd-hero.wd-hero-m{display:block;margin-top:24px}.wd-hero.wd-hero-m.logo{display:flex}.wd-hero.wd-hero-d{display:none}}
