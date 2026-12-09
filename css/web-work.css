@@ -67,3 +67,7 @@
 .wd-fig figcaption span,.wd-hero figcaption span{display:block;margin-top:4px;font-size:14px;line-height:1.55;color:rgba(var(--ink-rgb),.65)}
 .wd-hero figcaption{background:var(--surface);padding:12px 16px;border-top:1px solid rgba(var(--ink-rgb),.08)}
 @media(max-width:1023px){.wd-story{grid-template-columns:1fr}}
+/* Tall page comps: show the top of each page, open full in the lightbox */
+.wd-gal.tall{align-items:start}
+.wd-gal.tall .wd-fig img{aspect-ratio:auto;max-height:820px;object-fit:cover;object-position:top center}
+.wd-gal.tall .wd-fig.wide img{max-height:none}
